@@ -1,0 +1,16 @@
+const { chromium } = require('playwright');
+(async()=>{const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1000,height:700},deviceScaleFactor:1});
+await p.goto('http://localhost:5173/?scale=1'); await p.waitForTimeout(500);
+await p.locator('.desktop-icon').nth(3).dblclick(); await p.waitForTimeout(150); await p.mouse.click(900,300); await p.waitForTimeout(100);
+const box=async s=>{const r=await p.locator(s).first().boundingBox(); return [r.x+r.width/2,r.y+r.height/2];};
+const sb=await box('.start-button'), ql=await box('.quick-launch button'), tb=await box('.task-button');
+const st=async l=>console.log(l.padEnd(46),'| Start menu open:',String(await p.locator('.start-menu').count()>0).padEnd(5),'| active window:',await p.locator('.window.active .title-text').textContent({timeout:300}).catch(()=>'none'));
+await p.mouse.click(...sb); await p.waitForTimeout(80); await p.mouse.click(...ql); await p.waitForTimeout(100); await st('menu open, click a quick-launch icon');
+await p.mouse.click(...sb); await p.waitForTimeout(80); await p.mouse.click(...sb); await p.waitForTimeout(100); await st('menu open, click the Start button again');
+await p.mouse.click(...tb); await p.waitForTimeout(100); await st('no menu, click Web Work taskbar button');
+await p.mouse.click(...tb); await p.waitForTimeout(100); await st('no menu, click it again (minimizes)');
+await p.mouse.click(...sb); await p.waitForTimeout(80); await p.mouse.click(...tb); await p.waitForTimeout(100); await st('menu open, click the minimized window button');
+await p.mouse.click(...tb); await p.waitForTimeout(100); await st('next click on that button restores it');
+await p.mouse.click(...sb); await p.waitForTimeout(80); await p.locator('.start-menu .mi',{hasText:'Settings'}).hover(); await p.waitForTimeout(80);
+await p.locator('.popup-menu .popup-menu .mi',{hasText:'Display Properties'}).click(); await p.waitForTimeout(150); await st('Start > Settings > Display Properties');
+await b.close();})();

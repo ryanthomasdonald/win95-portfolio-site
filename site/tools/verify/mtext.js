@@ -1,0 +1,10 @@
+const { chromium } = require('playwright'); const fs=require('fs');
+const jobs=JSON.parse(fs.readFileSync('mjobs.json'));
+(async()=>{const b=await chromium.launch(); const p=await b.newPage({viewport:{width:200,height:20*jobs.length},deviceScaleFactor:1});
+await p.goto('http://localhost:5173/?scale=1'); await p.waitForTimeout(400);
+await p.evaluate(async(jobs)=>{await document.fonts.load('11px "W95FA Grid"'); document.body.innerHTML=''; document.body.style.cssText='margin:0;background:#c0c0c0;font:11px/13px "W95FA Grid";-webkit-font-smoothing:none';
+ const css=document.createElement('style'); css.textContent='u.acc{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 calc(100% - 1px)/100% 1px no-repeat}'; document.head.appendChild(css);
+ jobs.forEach((j,i)=>{const d=document.createElement('div'); const k=j.text.indexOf('&');
+  d.innerHTML = k<0? j.text.replace(/</g,'&lt;') : j.text.slice(0,k)+'<u class="acc">'+j.text[k+1]+'</u>'+j.text.slice(k+2);
+  d.style.cssText=`position:absolute;white-space:pre;color:#000;left:20px;top:${i*20+2}px`; document.body.appendChild(d);});},jobs);
+await p.screenshot({path:'mtext_ours.png'}); await b.close();})();

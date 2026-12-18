@@ -1,0 +1,11 @@
+const { chromium } = require('playwright');
+(async()=>{const b=await chromium.launch(); const p=await b.newPage({viewport:{width:800,height:600},deviceScaleFactor:1});
+await p.goto('http://localhost:5173/?scale=1'); await p.waitForTimeout(600);
+await p.screenshot({path:'reg_bar.png',clip:{x:0,y:572,width:80,height:28}});
+await p.locator('.desktop-icon').nth(0).dblclick(); await p.waitForTimeout(200);
+const r=await p.locator('.window').first().boundingBox();
+await p.screenshot({path:'reg_title.png',clip:{x:r.x,y:r.y,width:120,height:26}});
+await p.locator('.desktop').click({position:{x:700,y:500}});
+await p.locator('.start-button').dispatchEvent('pointerdown'); await p.waitForTimeout(150);
+await p.locator('.start-menu .mi',{hasText:'Run'}).hover(); await p.waitForTimeout(150);
+await p.screenshot({path:'our_sm.png',clip:{x:0,y:272,width:200,height:328}}); await b.close();})();

@@ -1,0 +1,12 @@
+const { chromium } = require('playwright');
+(async()=>{const b=await chromium.launch(); const p=await b.newPage({viewport:{width:1000,height:700},deviceScaleFactor:1});
+await p.goto('http://localhost:5173/?scale=1'); await p.waitForTimeout(500);
+await p.locator('.desktop-icon').nth(0).dblclick(); await p.waitForTimeout(150);
+const box=async s=>{const r=await p.locator(s).first().boundingBox(); return [r.x+r.width/2,r.y+r.height/2];};
+const sb=await box('.start-button');
+const st=async l=>console.log(l.padEnd(40),'| Start menu open:',String(await p.locator('.start-menu').count()>0).padEnd(5),'| active window:',await p.locator('.window.active .title-text').textContent({timeout:300}).catch(()=>'none'),'| pressed task button:',await p.locator('.task-button.active').count());
+await st('window open and active');
+await p.mouse.click(...sb); await p.waitForTimeout(100); await st('click Start (opens)');
+await p.mouse.click(...sb); await p.waitForTimeout(100); await st('click Start again (closes)');
+await p.mouse.click(...await box('.window')); await p.waitForTimeout(100); await st('click the window');
+await b.close();})();

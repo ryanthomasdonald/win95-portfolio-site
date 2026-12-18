@@ -1,104 +1,148 @@
-# RTD.com v3: Rebuild Roadmap
+# RTD.com v3: Long-Term Roadmap
 
-This is a ground-up rebuild of the Windows 95 portfolio. The goal is a
-**pixel-perfect** Win95 recreation. Window frames, menus and the taskbar are
-drawn in CSS instead of Photoshop images. The site must also be sized
-correctly on standard-DPI (1080p) monitors as well as Retina screens.
+A ground-up rebuild of the Windows 95 portfolio site as a **pixel-perfect Win95
+recreation**, verified against real Win95 screenshots. The new site lives in
+`site/`; the old one (`client/`) stays until v3 launches.
 
-The current site (`client/`) stays as-is until v3 matches it feature for
-feature.
+---
+
+## Where things stand
+
+**Done and verified pixel for pixel against real Win95 captures:**
+
+- Window frame, title bar (active/inactive), caption buttons and their symbols
+- Menu bar and working drop-down menus (Notepad captures); right-click menu layout
+- Taskbar: Start button (incl. logo), divider, grip, task buttons (both states), tray and clock
+- Start menu: items, icons, banner, highlight, separator
+- Desktop icons: 75px grid, labels, selection and focus states
+- Font: "W95FA Grid", snapped to the pixel grid, with per-letter widths, left gaps and heights
+  corrected to match real MS Sans Serif (`site/tools/pixel-font.py`)
+
+**Working:**
+
+- Window manager: drag (live or Win95 outline), 8-way resize, maximize, minimize, z-order, taskbar
+- Display scaling with whole-pixel snapping (Display Properties)
+- Start menu and menu focus rules (as checked in the emulator)
+- All original content ported: My Story, My Music, My Tech, Let's Chat!, Web Work and its six
+  projects, Todo, Doom and Quake readmes; DOOM runs via js-dos
+
+**Known gaps:** see Phase 1.
+
+---
+
+## How we work
+
+1. **Real Win95 is the reference.** Capture the emulator (copy.sh/v86, 1024×768) with macOS
+   screenshots. **Zip the PNGs before uploading**: direct image uploads get shrunk and recompressed
+   as lossy WebP. Exact 1× copies go in `site/reference/win95/`, which also lists every
+   measurement so far.
+2. **Measure, build, diff.** Each piece is rebuilt from measurements and checked with a pixel diff
+   against the capture. Anything that can't be diffed (behaviour) is checked with scripted clicks.
+3. **Re-run every earlier check** after changes to the font or shared styles.
+
+---
+
+## Phase 1: Polish the ported windows (next)
+
+Case by case, window by window:
+
+- [ ] **Win95 scrollbars.** Several windows scroll, and they currently show the browser's own scrollbars.
+      Needs captures: a scrolled Notepad/Explorer window, the arrows pressed, the thumb dragged.
+- [ ] Re-fit each window's default size to its content (the pixel font wraps differently from the old 23px text).
+- [ ] Sensible minimum sizes per window; decide which windows should be resizable.
+- [ ] HOWDY image: 300px gives uneven 1.5× pixels at 1× scale. Choose between 200/400px, or re-export.
+- [ ] Project windows are titled with project names (the old site titled them all "Web Work"). Confirm.
+- [ ] Readme/Todo windows: render as a real Notepad (text area, word wrap, Notepad menus).
+- [ ] Banners: re-export at true size from the PSDs, once found.
+
+## Phase 2: Finish the shell
+
+- [ ] **Keyboard:** Alt + underlined letter, arrow keys and Enter in menus; Alt+Tab-style switching (optional).
+- [ ] Submenu open/close timing on hover (needs captures and timings).
+- [ ] Clock: verify spacing with a 2-digit hour (e.g. "12:59 PM"); only "6:02 PM" measured so far.
+- [ ] Right-click menu: verify against a real desktop right-click capture (arrow positions, width).
+- [ ] Display Properties dialog: rebuild against a real capture (tabs, buttons, slider, monitor picture).
+- [ ] Tooltips (e.g. hovering the clock shows the date) against real captures.
+- [ ] Desktop: drag icons to arrange them; rubber-band selection; double-click timing.
+- [ ] Inactive-window menu bar and dialog states.
+- [ ] Optional atmosphere: boot screen, startup sound (with a mute), "It's now safe to turn off your computer".
+
+## Phase 3: Game platform (Doom, Quake and your own ports)
+
+Doom and Quake will be reworked using the ports you're developing, so games become a
+**plug-in platform** instead of hard-wired js-dos windows.
+
+- [ ] **Game host contract.** A small interface each game implements, so any engine fits (js-dos,
+      a WebAssembly port, a WebGL port, etc.):
+  - `load(container, { onProgress })`: lazy-load code and data, then start
+  - `pause()` / `resume()`: called on minimize, window blur, or when the Start menu opens
+  - `resize(width, height)`: called when the window resizes; the host keeps the aspect ratio
+  - `stop()`: called on close; frees the CPU, audio and memory
+  - optional `requestPointerLock()`, `requestFullscreen()`, save/load hooks
+- [ ] **Registry entry type `game`:** title, icon, readme, aspect ratio, minimum size, and an
+      async import of the game module (each game downloads only when opened).
+- [ ] **Window behaviour for games:** lock the aspect ratio while resizing; a black letterbox;
+      keyboard capture while the game window is focused (so keys don't reach the desktop);
+      releasing the mouse on Esc; pause when not focused.
+- [ ] **Scaling:** games render to a canvas at their native resolution and are scaled by whole
+      multiples where possible. Pointer coordinates need correcting for the site's display zoom.
+- [ ] **Loading UI:** a Win95-style progress dialog ("Copying files...") with real download progress.
+- [ ] **Asset delivery:** big bundles via Git LFS in the repo; served with long cache lifetimes;
+      consider splitting engine and data files so updates don't re-download everything.
+- [ ] **Saves:** store save games and settings in IndexedDB, per game.
+- [ ] **Audio:** start audio only after a click (browser rule); one volume setting shared with the tray speaker icon.
+- [ ] Migrate DOOM to the new host (keeping js-dos as a fallback until your port is ready); add
+      Quake once its bundle or port is available.
+- [ ] Questions for later: Are your ports WebAssembly or JavaScript? Which renderers (canvas 2D,
+      WebGL)? Rough download sizes? Do they need threads (SharedArrayBuffer needs special server
+      headers, which affects Bluehost setup)?
+
+## Phase 4: Content refresh
+
+- [ ] Rewrite My Story and Let's Chat! for where your career is now; update the résumé PDF.
+- [ ] Reorganize Web Work: current projects up front, bootcamp projects in an "Archive" folder.
+- [ ] Add new projects (including the game ports).
+- [ ] Consider an "Internet Explorer" window for external links, or keep links opening new tabs.
+
+## Phase 5: Mobile and accessibility
+
+- [ ] Small screens: windows open maximized, the taskbar becomes the app switcher, larger touch targets.
+- [ ] Touch: tap to select, double-tap to open, long-press for right-click.
+- [ ] Accessibility: keyboard navigation everywhere, screen-reader labels, a plain-HTML résumé view.
+
+## Phase 6: Launch
+
+- [ ] **Branding:** replace Microsoft assets (Start logo, IE icon, "Windows95" banner,
+      Start-menu icons) with original art.
+- [ ] **Licences:** keep the W95FA (OFL) notice; check redistribution terms for DOOM/Quake
+      shareware data and for js-dos/engine licences.
+- [ ] **Git LFS** for the Quake bundle and other large files.
+- [ ] **Deploys to Bluehost:** GitHub Actions builds on push to `main` and uploads by SSH/rsync
+      (preferred) or FTPS. Credentials live in GitHub secrets. Reset the FTP password or create a
+      deploy-only account first.
+- [ ] Page metadata (title, description, share image), a 404 page, cache headers.
+- [ ] Performance: compress images, keep the first load small (games already load only on open).
+- [ ] Retire `client/` once v3 is live.
+
+## Housekeeping
+
+- [ ] **Verification harness.** Turn the scratch scripts in `site/tools/verify/` into a proper
+      test suite (paths, one command to run them all, optional CI).
+- [ ] Find the original PSD files (banners, icons) for true-size re-exports.
+
+---
 
 ## Decisions so far
 
 | Topic | Decision |
 | --- | --- |
-| Visual direction | Faithful, pixel-perfect Windows 95 |
-| UI chrome (frames, title bars, menus, taskbar, Start menu) | Pure CSS; no images with baked-in text |
-| Photoshop art (HOWDY, banners, section headers, icons) | Keep; re-export at true size when PSDs are found |
-| Microsoft-branded assets (Start logo, IE icon, etc.) | Keep for now; revisit before launch |
-| Content | Keep as-is for now; reorganize later (e.g. an "Archive" folder) |
-| Web Work folder icons | Snap to a grid and reflow as the window is resized |
-| Hosting | Stay on Bluehost; automate deploys from GitHub |
-| Large game bundles (Quake, DOOM) | Git LFS |
-| UI font | "W95FA Grid": W95FA (OFL) snapped to the pixel grid, plus a true pixel bold (`site/tools/pixel-font.py`) |
-| Scaling | One zoom factor, snapped so every Win95 pixel = a whole number of screen pixels |
-
-## Sizing strategy (the 1080p problem)
-
-v2 was built on a Retina MacBook. Its chrome is about 2× real Win95 size,
-which is why it looks too big at 100% zoom on a 1080p monitor.
-
-v3 plan:
-
-1. Design every metric at **true Win95 size** (96 DPI, 1 unit = 1 px).
-   Reference values, to be verified against real screenshots:
-   - title bar 18px; caption buttons 16×14
-   - menu bar ~18px; UI font MS Sans Serif 8pt ≈ 11px
-   - taskbar 28px; Start button ~54×22
-   - desktop icons 32×32
-   - colors: face `#c0c0c0`, highlight `#fff`, shadow `#808080`,
-     dark shadow `#000`, active title `#000080`, inactive title `#808080`,
-     desktop `#008080`
-2. Use one global scale factor (a CSS variable), **snapped so that
-   scale × devicePixelRatio is a whole number**. That keeps 1px bevels and
-   pixel-font edges crisp. Non-integer scaling on a 1× screen (for example
-   1.5× on 1080p) blurs or unevenly widens the bevel lines.
-3. Pick a sensible default from the screen size and DPR. A Win95-style
-   **Display Properties** control panel lets visitors change it.
-4. Build a small prototype first and compare the scale options side by side
-   on a real 1080p monitor before committing.
-
-## Architecture
-
-- **Tooling:** Vite + React 19 + TypeScript; no Bootstrap. New code lives in
-  a fresh folder until it replaces `client/`.
-- **App registry:** one data entry per app (id, title, icon, component,
-  default size, resizable). Desktop icons, the Start menu and the taskbar are
-  all generated from it.
-- **Window manager:** our own, built on pointer events:
-  - drag; resize from all 8 edges and corners
-  - minimize, maximize and restore; double-click the title bar to maximize
-  - bring to front on click; active vs inactive title colors
-  - windows kept on screen
-  - keyboard support
-- **Shell:**
-  - taskbar with a button per open window, and a working clock
-  - Start menu with cascading submenus
-  - right-click menus
-  - desktop icons that can be selected and arranged
-- **Small screens:** windows open maximized; the taskbar is the app switcher.
-- **Lazy-loading:** Doom and Quake load only when opened.
-
-## Phases
-
-1. **Prototype:** CSS window frame + taskbar at true size; test the scaling
-   on 1080p and Retina. *(Built in `site/`; waiting for review on real monitors.)*
-2. Window manager + app registry.
-3. Taskbar, Start menu, right-click menus.
-4. Port the existing content as-is (the Web Work grid reflows on resize).
-5. Mobile layout + accessibility pass.
-6. Extras: Doom, Quake, blackjack95, sounds, easter eggs.
-7. Performance, metadata, automated Bluehost deploys.
-
-## Deployment (Bluehost)
-
-Plan: push to `main` → GitHub Actions builds → uploads to Bluehost.
-
-- Preferred: **SSH + rsync** (Bluehost shared plans support SSH once it's
-  enabled in cPanel). It is fast and removes stale files.
-- Fallback: **FTPS** with a dedicated deploy FTP account that can only reach
-  the site folder.
-- Login details are stored as GitHub repository secrets, never in the repo.
-- To do: the Quake `.jsdos` bundle is gitignored, so the build server can't
-  see it. Store it with Git LFS or attach it to a release.
-- Optional: a staging preview (e.g. GitHub Pages) before going live.
-
-## Open items
-
-- [ ] Find the original PSD files.
-- [ ] Reset the Bluehost FTP password, or create a dedicated deploy account.
-- [ ] Choose the default scale after testing the prototype.
-- [ ] Set up Git LFS and commit the Quake bundle.
-- [ ] Verify the tray clock's spacing (11px before / 10px after) with a 2-digit hour, e.g. "12:59 PM" (only "6:02 PM" measured so far).
-- [ ] Replace Microsoft-branded assets (before launch).
-- [ ] Refresh the content and reorganize Web Work.
+| Visual direction | Pixel-perfect Windows 95, verified against real captures |
+| UI chrome | Pure CSS; no images with baked-in text |
+| 3D light colour | `#c0c0c0` (Win95), not `#dfdfdf` (Win98) |
+| UI font | "W95FA Grid" (W95FA, OFL) with measured corrections |
+| Scaling | One zoom factor, snapped so every Win95 pixel is a whole number of screen pixels |
+| Microsoft assets | Keep for now; replace before launch |
+| Content | Ported as-is; refresh in Phase 4 |
+| Games | Plug-in game host; your own ports replace js-dos over time |
+| Large files | Git LFS |
+| Hosting | Bluehost, with automated deploys from GitHub |
