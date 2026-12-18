@@ -275,9 +275,11 @@ button {
 .menu-bar .menu-item:active {
   box-shadow: var(--sunken-thin);
 }
+/* Accelerator underline: a crisp 1px line exactly the letter's cell wide, 2px below
+   the baseline (the browser's own underline smears its ends across fractional pixels). */
 u.acc {
-  text-decoration: underline;
-  text-underline-offset: 1px;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) 0 calc(100% - 1px) / 100% 1px no-repeat;
 }
 
 .window-body {
@@ -689,14 +691,19 @@ u.acc {
   display: flex;
   gap: 3px;
 }
+/*
+ * Taskbar buttons, measured from real Win95: up to 160px wide; 16x16 icon at (3,3);
+ * text cell at x=22 with capitals on rows 6-14. Pressed (active): sunken bevel,
+ * a white line on row 2, then a 50% dither; content moves down 1px (not right); bold text.
+ */
 .task-button {
   flex: 0 1 160px;
   min-width: 0;
   height: 22px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 3px;
-  padding: 0 4px 0 3px;
+  padding: 3px 4px 0 3px;
   border: 0;
   background: var(--face);
   box-shadow: var(--button);
@@ -709,15 +716,18 @@ u.acc {
   flex: none;
 }
 .task-button span {
+  margin-top: 2px;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .task-button.active {
   box-shadow: var(--button-pressed);
-  background: var(--checker);
+  background:
+    linear-gradient(var(--hilight), var(--hilight)) 0 2px / 100% 1px no-repeat,
+    repeating-conic-gradient(var(--hilight) 0 25%, var(--face) 0 50%) 0 0 / 2px 2px;
   font-weight: 700;
-  padding-top: 1px;
+  padding-top: 4px;
 }
 .tray {
   flex: none;

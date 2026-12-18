@@ -1,19 +1,24 @@
 # Real Windows 95 reference captures
 
-Screenshots of real Windows 95 (OSR2 with the IE4 desktop update), running in an emulator.
-Use them to check pixel measurements. The scale in each filename is how many screenshot
-pixels make up one Win95 pixel. To recover true 1x pixels, sample the centre of each
-Win95 pixel at that scale and offset.
+Screenshots of real Windows 95 (OSR2 with the IE4 desktop update), running in an emulator at 1024x768.
+
+**The `.png` files are exact.** They were taken from lossless 4x Mac screenshots (emulator 2x times
+Retina 2x) by keeping one pixel from each 4x4 block, so every pixel is the true Win95 pixel. Get new
+captures the same way: PNG screenshots, zipped before uploading. Uploading images directly through
+the chat lets the uploader shrink and recompress them as lossy WebP.
+
+The `.webp` files are older, lossy captures. Their filenames give the scale (screenshot pixels per
+Win95 pixel). Use them only for layout.
 
 | File | Shows |
 | --- | --- |
 | start-button-click-1.69x.webp | Start button pressed (from a GIF, soft) |
 | control-panel-active-1.89x.webp | Active Explorer window, desktop icons, taskbar |
 | control-panel-start-menu-1.89x.webp | Inactive window title, Start menu open |
-| explorer-2.25x.webp | Explorer window, tree view, file icons |
-| start-menu-run-highlighted-2.25x.webp | Start menu with a highlighted item, pressed Start button |
-| desktop-icon-selected-taskbar-inactive-2.25x.webp | Selected desktop icon, inactive taskbar button |
-| taskbar-button-active-2.25x.webp | Active (pressed, dithered) taskbar button |
+| explorer.png | Explorer window, tree view, file icons (exact 1x) |
+| start-menu-run-highlighted.png | Start menu with a highlighted item, pressed Start button (exact 1x) |
+| desktop-icon-selected-taskbar-inactive.png | Selected desktop icon, inactive taskbar button (exact 1x) |
+| taskbar-button-active.png | Active (pressed, dithered) taskbar button (exact 1x) |
 
 Measured so far:
 
@@ -25,4 +30,6 @@ Measured so far:
 - Font: real MS Sans Serif glyphs start 1px into their cell (accelerator underlines begin 1px left of the letter). "." is 3px wide.
 - Start menu: items 36px tall; 24x24 icons at (9,6); text cell at x=39 with capitals on rows 14-22 and the underline on row 24; arrows 4px from the right; 8px separator block; banner 21px wide, running 1px past the last item; the menu's bottom edge overlaps the taskbar's top 4 rows.
 - Taskbar: row 0 face, row 1 white; buttons on rows 4-25. After the Start button: 2px gap, a 2px etched divider (rows 4-25), 2px gap, a 3x18 raised grip (rows 6-23), then 4px before the task buttons.
-- These .webp captures are lossy: greys are exact, but saturated colours (logo, icons) smear between pixels. Use lossless PNG captures to copy colour art.
+- Taskbar buttons: up to 160px wide; 16x16 icon at (3,3); text cell at x=22 with capitals on rows 6-14. Active: pressed bevel, a white line on row 2, then a 2x2 checker; content moves down 1px only; bold text.
+- Accelerator underline: 1px, exactly the letter's cell wide, 2px below the baseline.
+- Verified pixel for pixel against the exact PNGs: the taskbar left end (Start button incl. logo, divider, grip), both task button states, both ends of the title bar, and the Start menu "Run..." (highlighted) and "Shut Down..." items.
