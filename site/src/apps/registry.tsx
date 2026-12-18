@@ -2,8 +2,22 @@ import { asset } from "../asset";
 import type { ComponentType } from "react";
 import type { MenuBarMenu } from "../shell/MenuBar";
 import { DisplayProperties } from "./DisplayProperties";
+import {
+  BirDB,
+  Blackjack95,
+  DoomReadme,
+  IntroVerse,
+  LarryQuest,
+  LetsChat,
+  MarioKartChart,
+  MyMusic,
+  MyTech,
+  QuakeReadme,
+  Todo,
+  Whereback,
+} from "./content";
+import { Doom, Quake } from "./DosGame";
 import { MyStory } from "./MyStory";
-import { NotPorted } from "./NotPorted";
 import { WebWork } from "./WebWork";
 
 export interface AppDef {
@@ -72,19 +86,80 @@ const EXPLORER_MENU = (w: WindowActions, about: string): MenuBarMenu[] => [
   { label: "&Help", items: [{ label: `&About ${about}`, disabled: true }] },
 ];
 
-export type AppId = "story" | "music" | "tech" | "web" | "chat" | "display";
+export type AppId =
+  | "story"
+  | "music"
+  | "tech"
+  | "web"
+  | "chat"
+  | "display"
+  | "verse"
+  | "kart"
+  | "birdb"
+  | "whereback"
+  | "bj95"
+  | "larry"
+  | "doom"
+  | "doomReadme"
+  | "quake"
+  | "quakeReadme"
+  | "todo";
+
+/** A Web Work project write-up window. */
+function project(title: string, component: ComponentType<{ winId: string }>, size: AppDef["size"], position: AppDef["position"]): AppDef {
+  return {
+    title,
+    icon: asset("/icons/folder.png"),
+    size,
+    position,
+    minSize: { w: 220, h: 160 },
+    menus: (w) => DOC_MENU(w, title),
+    component,
+  };
+}
+
+/** A plain-text readme window (Notepad-style menus). */
+function readme(title: string, component: ComponentType<{ winId: string }>, position: AppDef["position"], size: AppDef["size"]): AppDef {
+  return {
+    title,
+    icon: asset("/icons/notepad.png"),
+    size,
+    position,
+    minSize: { w: 160, h: 120 },
+    menus: (w) => DOC_MENU(w, title),
+    component,
+  };
+}
 
 export const APPS: Record<AppId, AppDef> = {
+  // Sizes and positions are the original site's, halved (it was drawn at ~2x Win95 size).
   story: {
     title: "My Story",
     icon: asset("/icons/my-story.png"),
-    size: { w: 480, h: 380 },
+    size: { w: 460, h: 355 },
+    position: { x: 80, y: 12 },
     minSize: { w: 240, h: 160 },
     menus: (w) => DOC_MENU(w, "My Story"),
     component: MyStory,
   },
-  music: { title: "My Music", icon: asset("/icons/my-music.png"), size: { w: 300, h: 160 }, component: NotPorted },
-  tech: { title: "My Tech", icon: asset("/icons/my-tech.png"), size: { w: 300, h: 160 }, component: NotPorted },
+  music: {
+    title: "My Music",
+    icon: asset("/icons/my-music.png"),
+    size: { w: 250, h: 235 },
+    position: { x: 362, y: 100 },
+    minSize: { w: 160, h: 120 },
+    menus: (w) => DOC_MENU(w, "My Music"),
+    component: MyMusic,
+  },
+  tech: {
+    title: "My Tech",
+    icon: asset("/icons/my-tech.png"),
+    size: { w: 390, h: 331 },
+    position: { x: 105, y: 70 },
+    minSize: { w: 200, h: 140 },
+    menus: (w) => DOC_MENU(w, "My Tech"),
+    component: MyTech,
+  },
   web: {
     title: "Web Work",
     icon: asset("/icons/web-work.png"),
@@ -93,7 +168,40 @@ export const APPS: Record<AppId, AppDef> = {
     menus: (w) => EXPLORER_MENU(w, "Web Work"),
     component: WebWork,
   },
-  chat: { title: "Let's Chat!", icon: asset("/icons/lets-chat.png"), size: { w: 300, h: 160 }, component: NotPorted },
+  chat: {
+    title: "Let's Chat!",
+    icon: asset("/icons/lets-chat.png"),
+    size: { w: 260, h: 315 },
+    position: { x: 157, y: 0 },
+    minSize: { w: 200, h: 160 },
+    menus: (w) => DOC_MENU(w, "Let's Chat!"),
+    component: LetsChat,
+  },
+  verse: project("IntroVerse", IntroVerse, { w: 465, h: 370 }, { x: 130, y: 0 }),
+  kart: project("Mario Kart Chart", MarioKartChart, { w: 400, h: 402 }, { x: 130, y: 0 }),
+  birdb: project("birDB", BirDB, { w: 400, h: 397 }, { x: 130, y: 0 }),
+  whereback: project("Whereback Machine", Whereback, { w: 395, h: 317 }, { x: 146, y: 25 }),
+  bj95: project("blackjack95", Blackjack95, { w: 400, h: 290 }, { x: 150, y: 40 }),
+  larry: project("LarryQuest", LarryQuest, { w: 400, h: 317 }, { x: 150, y: 40 }),
+  doom: {
+    title: "Doom",
+    icon: asset("/icons/doom.png"),
+    size: { w: 484, h: 342 },
+    position: { x: 75, y: 0 },
+    minSize: { w: 225, h: 160 },
+    component: Doom,
+  },
+  doomReadme: readme("Doom Readme", DoomReadme, { x: 575, y: 22 }, { w: 225, h: 340 }),
+  quake: {
+    title: "Quake",
+    icon: asset("/icons/quake.png"),
+    size: { w: 404, h: 342 },
+    position: { x: 75, y: 0 },
+    minSize: { w: 225, h: 160 },
+    component: Quake,
+  },
+  quakeReadme: readme("Quake Readme", QuakeReadme, { x: 495, y: 15 }, { w: 225, h: 340 }),
+  todo: readme("Todo", Todo, { x: 305, y: 25 }, { w: 225, h: 210 }),
   display: {
     title: "Display Properties",
     icon: asset("/icons/my-tech.png"),

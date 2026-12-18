@@ -1,21 +1,29 @@
 import { asset } from "../asset";
 import { useState } from "react";
+import { useDisplay } from "../shell/display";
+import { useWM } from "../shell/windowManager";
+import type { AppId } from "./registry";
 
-const ITEMS = [
-  { name: "IntroVerse", icon: asset("/icons/folder.png") },
-  { name: "Mario Kart Chart", icon: asset("/icons/folder.png") },
-  { name: "birDB", icon: asset("/icons/folder.png") },
-  { name: "Whereback Machine", icon: asset("/icons/folder.png") },
-  { name: "blackjack95", icon: asset("/icons/folder.png") },
-  { name: "LarryQuest", icon: asset("/icons/folder.png") },
-  { name: "DOOM.exe", icon: asset("/icons/doom.png") },
-  { name: "Quake.exe", icon: asset("/icons/quake.png") },
-  { name: "Todo.txt", icon: asset("/icons/notepad.png") },
+// Double-clicking opens these windows; DOOM and Quake also open their readmes (as on the original site).
+const ITEMS: { name: string; icon: string; opens: AppId[] }[] = [
+  { name: "IntroVerse", icon: asset("/icons/folder.png"), opens: ["verse"] },
+  { name: "Mario Kart Chart", icon: asset("/icons/folder.png"), opens: ["kart"] },
+  { name: "birDB", icon: asset("/icons/folder.png"), opens: ["birdb"] },
+  { name: "Whereback Machine", icon: asset("/icons/folder.png"), opens: ["whereback"] },
+  { name: "blackjack95", icon: asset("/icons/folder.png"), opens: ["bj95"] },
+  { name: "LarryQuest", icon: asset("/icons/folder.png"), opens: ["larry"] },
+  { name: "DOOM.exe", icon: asset("/icons/doom.png"), opens: ["doom", "doomReadme"] },
+  { name: "Quake.exe", icon: asset("/icons/quake.png"), opens: ["quake", "quakeReadme"] },
+  { name: "Todo.txt", icon: asset("/icons/notepad.png"), opens: ["todo"] },
 ];
 
 /** Explorer-style "Large Icons" view: icons sit on a 75px grid and reflow as the window is resized. */
 export function WebWork() {
   const [selected, setSelected] = useState<string | null>(null);
+  const { dispatch } = useWM();
+  const { info } = useDisplay();
+  const open = (ids: AppId[]) =>
+    ids.forEach((appId) => dispatch({ type: "open", appId, desktop: { w: info.desktopW, h: info.desktopH } }));
   return (
     <>
       <div className="window-body white" onPointerDown={() => setSelected(null)}>
@@ -28,6 +36,7 @@ export function WebWork() {
                 e.stopPropagation();
                 setSelected(it.name);
               }}
+              onDoubleClick={() => open(it.opens)}
             >
               <div className="icon-img" style={{ "--icon": `url(${it.icon})` } as React.CSSProperties}>
                 <img src={it.icon} alt="" />

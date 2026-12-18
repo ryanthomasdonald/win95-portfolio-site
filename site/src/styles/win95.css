@@ -910,20 +910,62 @@ u.acc {
   padding: 0 8px 2px 0;
 }
 
-/* ---------- Document content ---------- */
+/* ---------- Document content (ported windows; original site's spacing, halved) ---------- */
 .doc {
-  padding: 6px 10px;
-  font-size: 11px;
-  line-height: 13px;
+  padding: 0 10px 10px;
+  text-align: center;
   user-select: text;
   cursor: auto;
 }
 .doc p {
-  margin: 0 0 13px;
+  margin: 13px 0 0;
 }
-.doc .howdy {
+.doc > p:first-child {
+  margin-top: 17px;
+}
+.doc .howdy,
+.doc .banner {
   display: block;
-  margin: 4px auto 10px;
+  margin: 12px auto 0;
+}
+.doc .tech-header {
+  display: block;
+  margin: 10px auto 0;
+}
+/* Photos and smooth artwork; pixel art keeps the global pixelated rendering */
+img.smooth {
+  image-rendering: auto;
+}
+.contact-grid {
+  display: grid;
+  grid-template-columns: 52px 52px;
+  justify-content: center;
+  column-gap: 16px;
+  row-gap: 12px;
+  margin-top: 12px;
+}
+.contact-grid img {
+  display: block;
+}
+.doc.readme {
+  text-align: left;
+}
+.doc.readme ul {
+  margin: 0;
+  padding-left: 16px;
+  list-style: none;
+}
+.dos-game {
+  background: #000;
+  overflow: hidden;
+}
+.dos-root {
+  width: 100%;
+  height: 100%;
+}
+.dos-error {
+  margin: 16px;
+  color: #fff;
 }
 .doc a {
   color: #0000ff;
