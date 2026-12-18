@@ -26,6 +26,19 @@ interface Props {
   root?: boolean;
 }
 
+/** Renders Windows-style "&" accelerator markup: "Sh&ut Down" -> Sh<u>u</u>t Down. */
+function accel(label: string) {
+  const i = label.indexOf("&");
+  if (i < 0 || i === label.length - 1) return label;
+  return (
+    <>
+      {label.slice(0, i)}
+      <u className="acc">{label[i + 1]}</u>
+      {label.slice(i + 2)}
+    </>
+  );
+}
+
 /** Win95 popup menu: hover highlights, hovering an item with ▸ opens its submenu to the right. */
 export function PopupMenu({ x, y, items, onClose, className = "", style, before, large, root = true }: Props) {
   const ref = useRef<HTMLDivElement>(null);
@@ -74,7 +87,7 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
               }}
             >
               {it.icon && <img className={large ? "large-icon" : "small-icon"} src={it.icon} alt="" />}
-              <span>{it.label}</span>
+              <span>{accel(it.label)}</span>
               {it.submenu && (
                 <span className="arrow">
                   <ArrowGlyph />

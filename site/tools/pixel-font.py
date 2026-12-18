@@ -23,7 +23,9 @@ from fontTools.pens.t2CharStringPen import T2CharStringPen
 from fontTools.ttLib import TTFont
 
 GRID = 80          # source units per pixel
-SHIFT = -50        # remove the 50-unit left side bearing
+SHIFT = -50 + GRID # remove W95FA's 50-unit bearing, then leave 1px on the left:
+                   # real MS Sans Serif glyphs start 1px into their cell (accelerator
+                   # underlines in real Win95 begin 1px left of the letter)
 TARGET_PX = 11     # font-size at which one grid cell = 1 CSS px
 
 # Letters that are 1px wider in real Windows 95 than in W95FA (and in the
@@ -31,11 +33,11 @@ TARGET_PX = 11     # font-size at which one grid cell = 1 CSS px
 # (Start button, taskbar, title bars, menus, Explorer and Start menu labels).
 # With this table applied, ~65 words from real Win95 screenshots match to the pixel.
 # Verified widths so far:
-#   regular: A-I K-P R-V, a-p r-y, 2 4 5 6 8 . : ( / space
+#   regular: A-I K-P R-V, a-p r-y, 2 4 5 6 8 . : ( / space  ("." is 3px: Start menu "Run...")
 #   bold:    C P S a e l n o r t space
 # Everything else is unverified; extend this table from more real screenshots.
 EXTRA_PX = {
-    "regular": set("MSDORN "),
+    "regular": set("MSDORN ."),
     "bold": set("S"),
 }
 

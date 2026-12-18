@@ -18,19 +18,20 @@ export function Taskbar() {
     action: () => open(id),
   }));
 
+  // Labels use Windows' "&" notation for the underlined accelerator letter.
   const startItems: MenuEntry[] = [
-    { label: "Programs", icon: asset("/icons/folder.png"), submenu: programs },
-    { label: "Documents", icon: asset("/icons/notepad.png"), submenu: [{ label: "Resume.pdf", disabled: true }] },
+    { label: "&Programs", icon: asset("/sprites/start-programs.png"), submenu: programs },
+    { label: "&Documents", icon: asset("/sprites/start-documents.png"), submenu: [{ label: "Resume.pdf", disabled: true }] },
     {
-      label: "Settings",
-      icon: asset("/icons/my-tech.png"),
+      label: "&Settings",
+      icon: asset("/sprites/start-settings.png"),
       submenu: [{ label: "Display Properties", icon: asset("/sprites/app-cowboy.png"), action: () => open("display") }],
     },
-    { label: "Find", disabled: true },
-    { label: "Help", disabled: true },
-    { label: "Run...", disabled: true },
+    { label: "&Find", icon: asset("/sprites/start-find.png"), submenu: [] },
+    { label: "&Help", icon: asset("/sprites/start-help.png") },
+    { label: "&Run...", icon: asset("/sprites/start-run.png") },
     "sep",
-    { label: "Shut Down...", icon: asset("/icons/my-story.png"), disabled: true },
+    { label: "Sh&ut Down...", icon: asset("/sprites/start-shutdown.png") },
   ];
 
   return (
@@ -93,11 +94,10 @@ export function Taskbar() {
           items={startItems}
           onClose={() => setStartOpen(false)}
           before={
-            <div className="start-banner">
-              <span>
-                Windows<b>95</b>
-              </span>
-            </div>
+            <div
+              className="start-banner"
+              style={{ "--banner": `url(${asset("/sprites/start-banner.png")})` } as React.CSSProperties}
+            />
           }
         />
       )}

@@ -180,7 +180,7 @@ button {
 
 /*
  * Title bar, measured from real Win95: 18px tall; icon 16x16 at (2,1);
- * text starts at x=21 with capitals on rows 4-12; caption buttons 16x14
+ * text cell starts at x=20 (ink at 21) with capitals on rows 4-12; caption buttons 16x14
  * at y=2, 2px from the right edge, 2px gap before Close.
  */
 .title-bar {
@@ -188,7 +188,7 @@ button {
   height: 18px;
   display: flex;
   align-items: flex-start;
-  gap: 3px;
+  gap: 2px;
   padding: 0 2px 0 2px;
   background: var(--title-inactive);
   color: var(--title-text-inactive);
@@ -535,7 +535,10 @@ u.acc {
 .popup-menu .mi .arrow {
   position: absolute;
   right: 6px;
-  top: 4px;
+  top: 7px;
+}
+.popup-menu .mi .arrow svg {
+  display: block;
 }
 .popup-menu .sep {
   height: 2px;
@@ -553,50 +556,43 @@ u.acc {
   height: 20px;
 }
 
-/* Start menu: large-icon items + vertical "Windows95" banner */
+/*
+ * Start menu, measured from real Win95 (reference/win95/start-menu-*):
+ * - its bottom edge overlaps the taskbar's top 4 rows, ending right above the Start button
+ * - 21px #808080 banner with the "Windows95" lettering at the bottom; the banner runs 1px past the last item
+ * - items are 36px tall; 24x24 icon at (9,6); text at x=39 with capitals starting at row 14
+ * - submenu arrow (4x7) is 4px from the right edge, level with the capitals
+ * - 22px of space after the longest label sets the menu width
+ */
 .start-menu {
   display: flex;
-  padding: 3px 3px 3px 3px;
-  bottom: 27px;
+  padding: 3px;
+  bottom: 24px;
   left: 2px;
   min-width: 0;
 }
 .start-banner {
   width: 21px;
-  background: var(--shadow);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  padding-bottom: 4px;
-}
-.start-banner span {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  font-size: 22px;
-  line-height: 21px;
-  font-weight: 700;
-  color: var(--face);
-  letter-spacing: 0;
-}
-.start-banner b {
-  color: var(--hilight);
-  font-weight: 400;
+  background: var(--shadow) var(--banner) center bottom 0 / 21px auto no-repeat;
 }
 .start-items {
-  min-width: 140px;
+  padding-bottom: 1px;
 }
 .start-items .mi {
-  height: 32px;
-  padding: 0 20px 0 42px;
+  height: 36px;
+  align-items: flex-start;
+  padding: 13px 22px 0 39px;
 }
 .start-items .mi .large-icon {
   position: absolute;
-  left: 4px;
-  top: 0;
-  width: 32px;
-  height: 32px;
-  object-fit: contain;
-  object-position: center;
+  left: 9px;
+  top: 6px;
+  width: 24px;
+  height: 24px;
+}
+.start-items .mi .arrow {
+  right: 4px;
+  top: 14px;
 }
 
 /* ---------- Taskbar ---------- */
@@ -613,7 +609,7 @@ u.acc {
   gap: 2px;
   background: var(--face);
   /* Win95: one face-coloured row, then one white row, along the top edge */
-  box-shadow: inset 0 2px var(--hilight), inset 0 1px var(--face);
+  box-shadow: inset 0 1px var(--light), inset 0 2px var(--hilight);
   z-index: 150000;
 }
 .start-button {
@@ -622,7 +618,7 @@ u.acc {
   height: 22px;
   display: flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 0 0 0 4px;
   border: 0;
   background: var(--face);
@@ -654,15 +650,16 @@ u.acc {
   width: 16px;
   height: 14px;
 }
+/* Measured from real Win95: an etched 2px divider the full button height, a
+   2px gap, then a 3x18 raised grip; the band content starts 4px after the grip. */
 .taskbar-grip {
   flex: none;
   width: 2px;
-  margin: 0 2px 0 3px;
-  box-shadow: var(--sunken-thin);
+  box-shadow: inset 1px 0 var(--shadow), inset -1px 0 var(--hilight);
 }
 .taskbar-grip.handle {
   width: 3px;
-  margin: 0 1px;
+  margin: 2px 2px 2px 0;
   box-shadow: var(--raised-thin);
 }
 .quick-launch {
