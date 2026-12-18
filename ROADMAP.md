@@ -69,6 +69,41 @@ Case by case, window by window:
 
 ## Phase 3: Game platform (Doom, Quake and your own ports)
 
+### Source of the games: the Raspberry ports
+
+The games will come from [raspberry-doom](https://github.com/ryanthomasdonald/raspberry-doom) and
+[raspberry-quake](https://github.com/ryanthomasdonald/raspberry-quake): `linuxdoom-1.10` and WinQuake's
+software renderer, in C, with all hardware access behind a shared platform layer (`src/platform`).
+**Those repos build their own web packages**; this site only consumes them.
+
+**Recommended approach: WebAssembly via Emscripten, with a new "web" platform backend** (instead of
+DRM/ALSA/evdev). No SDL and no emulator, so it runs at near-native speed (DOSBox emulation via
+js-dos costs many times more CPU):
+
+| Platform piece | Today (Pi) | Web backend |
+| --- | --- | --- |
+| `present_queue` / `pq_submit` | 8-bit frame + 256-colour palette to DRM | Upload the 8-bit frame as a WebGL2 texture; a tiny shader does the palette lookup and integer scaling (much less data per frame than converting to RGBA) |
+| `audio` / `ra_mix` | ALSA pulls mixed samples | AudioWorklet pulls samples from `ra_mix` |
+| `input` / `ri_poll` | evdev events | Keyboard events (`event.code` → evdev codes, so the existing key tables still work) + Pointer Lock for the mouse |
+| `music` / `rm_*` (DOOM) | FluidSynth + soundfont | FluidSynth compiled to wasm (heavy: library plus a multi-MB soundfont), or a light OPL synth for the authentic DOS sound; decide per download budget |
+| Files and saves | SD card / boot partition | Fetch WAD/PAK files into the in-memory filesystem; saves and settings in IndexedDB |
+| Main loop | blocking `while(1)` / present thread | One frame per `requestAnimationFrame` (refactor the loop into a per-frame step; avoid Asyncify's size and speed cost) |
+
+- **Threads:** both engines are single-threaded at heart. Keep the web build single-threaded:
+  multithreaded wasm needs `SharedArrayBuffer`, which needs special server headers (COOP/COEP)
+  that complicate Bluehost and iframes. The Pi present thread isn't needed in a browser.
+- **Worker option:** run the engine in a Web Worker with an OffscreenCanvas, so window dragging
+  and the desktop never stutter while a game runs. Input and audio go through messages.
+  Try it once the main-thread version works.
+- **Build flags to start from:** `-O3 -flto`, `-sMODULARIZE -sEXPORT_ES6` (an ES module this site
+  imports), `-sALLOW_MEMORY_GROWTH`, no SDL; consider `-msimd128` for the palette/scaling loops.
+- **Package format (the contract between repos):** a release artifact per game, e.g.
+  `game.mjs` + `game.wasm` + a data manifest (WADs/PAKs, soundfont), versioned, which this site's
+  deploy step downloads into `public/games/<name>/`.
+- **Data licences:** DOOM's shareware `doom1.wad` may be redistributed; Quake's shareware `pak0.pak`
+  has its own redistribution terms (check them). Registered/commercial data can't be hosted.
+
+
 Doom and Quake will be reworked using the ports you're developing, so games become a
 **plug-in platform** instead of hard-wired js-dos windows.
 
