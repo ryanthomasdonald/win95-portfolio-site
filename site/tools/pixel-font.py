@@ -33,26 +33,27 @@ TARGET_PX = 11     # font-size at which one grid cell = 1 CSS px
 # (Start button, taskbar, title bars, menus, Explorer and Start menu labels).
 # With this table applied, ~65 words from real Win95 screenshots match to the pixel.
 # Verified pixel for pixel against exact captures (reference/win95/*.png) so far:
-#   regular: A-I K-P R-V, a-p r-y, 2 4 5 6 8 . : ( ) / space
+#   regular: A-I K-P R-Z, a-p r-y, 2 3 4 5 6 8 . : ( ) / + space
 #   bold:    C P S a e l n o r t space
 # Everything else is unverified; extend this table from more real screenshots.
 # Letters whose ink starts at the very left of their cell in real Win95 (no 1px
-# left gap), measured from desktop labels ("Microsoft Age"). Their cell is 1px
+# left gap), measured from desktop and menu labels (diagonal capitals). Their cell is 1px
 # narrower (EXTRA_PX -1), so the gap on the right is kept.
 NO_LEFT_GAP = {
-    "regular": set("A"),
+    "regular": set("AVWXZ"),
     "bold": set(),
 }
 
 # Glyphs drawn at a different height in real Win95 (pixels; negative = lower).
-# Parentheses start level with the capitals and reach 2px below the baseline ("(C)" label).
+# Parentheses start level with the capitals and reach 2px below the baseline ("(C)" label);
+# "+" sits 1px higher (Notepad's "Ctrl+Z").
 Y_SHIFT = {
-    "regular": {"(": -1, ")": -1},
+    "regular": {"(": -1, ")": -1, "+": 1},
     "bold": {},
 }
 
 EXTRA_PX = {
-    "regular": {**{c: 1 for c in "MSDORN .IEB:"}, "A": -1},
+    "regular": {**{c: 1 for c in "MSDORN .IEB:UTH"}, **{c: -1 for c in "AVWXZ"}},
     "bold": {"S": 1},
 }
 

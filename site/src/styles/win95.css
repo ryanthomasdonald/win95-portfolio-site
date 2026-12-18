@@ -278,19 +278,26 @@ button {
   shape-rendering: crispEdges;
 }
 
+/* Menu bar (see shell/MenuBar.tsx): 20 rows below the title bar, item boxes on rows 1-18 */
 .menu-bar {
+  position: relative;
   flex: none;
   display: flex;
   height: 18px;
   margin-top: 1px;
 }
 .menu-bar .menu-item {
-  padding: 2px 6px 3px;
-  border: 0;
-  background: none;
+  flex: none;
+  height: 18px;
+  padding: 3px 0 0 6px;
+  white-space: nowrap;
 }
-.menu-bar .menu-item:active {
-  box-shadow: var(--sunken-thin);
+.menu-bar .menu-item.open {
+  background: var(--select);
+  color: var(--select-text);
+}
+.menu-bar + .window-body {
+  margin-top: 1px;
 }
 /* Accelerator underline: a crisp 1px line exactly the letter's cell wide, 2px below
    the baseline (the browser's own underline smears its ends across fractional pixels). */
@@ -539,14 +546,34 @@ u.acc {
   padding: 0 16px 0 20px;
   white-space: nowrap;
 }
-.popup-menu .mi:not(.disabled):hover,
+.popup-menu .mi:hover,
 .popup-menu .mi.open {
   background: var(--select);
   color: var(--select-text);
 }
-.popup-menu .mi.disabled {
+/* Disabled items are plain grey; hovered, they still get the navy bar but the text stays grey
+   (reference/win95/notepad-disabled-hover.png). Windows only embosses grey text when it would
+   match the background. */
+.popup-menu .mi.disabled,
+.popup-menu .mi.disabled:hover {
   color: var(--disabled);
-  text-shadow: 1px 1px var(--hilight);
+}
+/* Drop-down / right-click menu layout (see PopupMenu.tsx for the measured rules) */
+.popup-menu.measured {
+  min-width: 0;
+}
+.popup-menu.measured .mi {
+  height: 17px;
+  align-items: flex-start;
+  padding: 2px 0 0 21px;
+}
+.popup-menu.measured .shortcut {
+  position: absolute;
+  left: var(--tab);
+  top: 2px;
+}
+.popup-menu.measured .mi .arrow {
+  top: 4px;
 }
 .popup-menu .mi.bold {
   font-weight: 700;
@@ -559,9 +586,10 @@ u.acc {
 .popup-menu .mi .arrow svg {
   display: block;
 }
+/* Drop-down separator: 3px space, grey line, white line, 4px space */
 .popup-menu .sep {
   height: 2px;
-  margin: 3px 1px;
+  margin: 3px 0 4px;
   box-shadow: inset 0 1px var(--shadow), inset 0 -1px var(--hilight);
 }
 .popup-menu .mi .small-icon {
@@ -608,6 +636,9 @@ u.acc {
   top: 6px;
   width: 24px;
   height: 24px;
+}
+.start-items .sep {
+  margin: 3px 1px;
 }
 .start-items .mi .arrow {
   right: 4px;

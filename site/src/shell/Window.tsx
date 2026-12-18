@@ -2,6 +2,7 @@ import { asset } from "../asset";
 import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { APPS } from "../apps/registry";
 import { useDisplay } from "./display";
+import { MenuBar } from "./MenuBar";
 import { CloseGlyph, MaximizeGlyph, MinimizeGlyph, RestoreGlyph } from "./glyphs";
 import { TASKBAR_H, useWM, type Rect, type WinState } from "./windowManager";
 
@@ -181,15 +182,15 @@ export function Window({ win }: { win: WinState }) {
           </div>
         </div>
 
-        {app.menu && (
-          <div className="menu-bar">
-            {app.menu.map((m) => (
-              <button key={m} className="menu-item" tabIndex={-1}>
-                <u className="acc">{m[0]}</u>
-                {m.slice(1)}
-              </button>
-            ))}
-          </div>
+        {app.menus && (
+          <MenuBar
+            menus={app.menus({
+              close: () => dispatch({ type: "close", id: win.id }),
+              minimize: () => dispatch({ type: "minimize", id: win.id }),
+              toggleMaximize: () => dispatch({ type: "toggleMaximize", id: win.id }),
+              maximized: win.maximized,
+            })}
+          />
         )}
 
         {body}

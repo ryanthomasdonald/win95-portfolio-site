@@ -1,5 +1,6 @@
 import { asset } from "../asset";
 import type { ComponentType } from "react";
+import type { MenuBarMenu } from "../shell/MenuBar";
 import { DisplayProperties } from "./DisplayProperties";
 import { MyStory } from "./MyStory";
 import { NotPorted } from "./NotPorted";
@@ -17,12 +18,59 @@ export interface AppDef {
   resizable?: boolean;
   /** Dialogs only have a close button */
   dialog?: boolean;
-  menu?: string[];
+  /** Menu bar contents; given helpers that act on this window. */
+  menus?: (win: WindowActions) => MenuBarMenu[];
   component: ComponentType<{ winId: string }>;
 }
 
-const EXPLORER_MENU = ["File", "Edit", "View", "Help"];
-const DOC_MENU = ["File", "Edit", "View", "Window", "Help"];
+export interface WindowActions {
+  close: () => void;
+  minimize: () => void;
+  toggleMaximize: () => void;
+  maximized: boolean;
+}
+
+const EDIT_MENU: MenuBarMenu = {
+  label: "&Edit",
+  items: [
+    { label: "&Undo", shortcut: "Ctrl+Z", disabled: true },
+    "sep",
+    { label: "Cu&t", shortcut: "Ctrl+X", disabled: true },
+    { label: "&Copy", shortcut: "Ctrl+C", disabled: true },
+    { label: "&Paste", shortcut: "Ctrl+V", disabled: true },
+    "sep",
+    { label: "Select &All", disabled: true },
+  ],
+};
+
+const DOC_MENU = (w: WindowActions, about: string): MenuBarMenu[] => [
+  { label: "&File", items: [{ label: "&Print...", shortcut: "Ctrl+P", disabled: true }, "sep", { label: "&Close", action: w.close }] },
+  EDIT_MENU,
+  { label: "&View", items: [{ label: "&Toolbar", disabled: true }, { label: "Status &Bar", disabled: true }] },
+  {
+    label: "&Window",
+    items: [
+      { label: "Mi&nimize", action: w.minimize },
+      { label: w.maximized ? "&Restore" : "Ma&ximize", action: w.toggleMaximize },
+    ],
+  },
+  { label: "&Help", items: [{ label: `&About ${about}`, disabled: true }] },
+];
+
+const EXPLORER_MENU = (w: WindowActions, about: string): MenuBarMenu[] => [
+  { label: "&File", items: [{ label: "&Open", disabled: true }, "sep", { label: "&Close", action: w.close }] },
+  { label: "&Edit", items: [{ label: "Select &All", shortcut: "Ctrl+A", disabled: true }] },
+  {
+    label: "&View",
+    items: [
+      { label: "Lar&ge Icons", disabled: true },
+      { label: "S&mall Icons", disabled: true },
+      { label: "&List", disabled: true },
+      { label: "&Details", disabled: true },
+    ],
+  },
+  { label: "&Help", items: [{ label: `&About ${about}`, disabled: true }] },
+];
 
 export type AppId = "story" | "music" | "tech" | "web" | "chat" | "display";
 
@@ -32,7 +80,7 @@ export const APPS: Record<AppId, AppDef> = {
     icon: asset("/icons/my-story.png"),
     size: { w: 480, h: 380 },
     minSize: { w: 240, h: 160 },
-    menu: DOC_MENU,
+    menus: (w) => DOC_MENU(w, "My Story"),
     component: MyStory,
   },
   music: { title: "My Music", icon: asset("/icons/my-music.png"), size: { w: 300, h: 160 }, component: NotPorted },
@@ -42,7 +90,7 @@ export const APPS: Record<AppId, AppDef> = {
     icon: asset("/icons/web-work.png"),
     size: { w: 260, h: 300 },
     minSize: { w: 120, h: 120 },
-    menu: EXPLORER_MENU,
+    menus: (w) => EXPLORER_MENU(w, "Web Work"),
     component: WebWork,
   },
   chat: { title: "Let's Chat!", icon: asset("/icons/lets-chat.png"), size: { w: 300, h: 160 }, component: NotPorted },

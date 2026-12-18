@@ -23,6 +23,10 @@ Win95 pixel). Use them only for layout.
 | desktop-icon-selected.png | Selected + focused desktop icon (exact 1x) |
 | desktop-icon-focused.png | Focused but not selected desktop icon (exact 1x) |
 | tray.png | Taskbar right end: divider, tray icons, clock (exact 1x) |
+| notepad-menu-bar.png | Classic Win95 menu bar at rest (Notepad, exact 1x) |
+| notepad-file-menu.png, notepad-edit-menu.png, notepad-search-menu.png, notepad-help-menu.png | Each menu open (exact 1x) |
+| notepad-help-menu-hover.png | Hovered menu item (exact 1x) |
+| notepad-disabled-hover.png | Hovered greyed-out item: navy bar, grey text (exact 1x) |
 
 Measured so far:
 
@@ -41,3 +45,7 @@ Measured so far:
 - Tray: etched divider, 2px gap, then a sunken box the full button height, ending 2px from the screen edge. 16x16 icons at (3,3), 1px apart. Clock text has 11px before it and 10px after (the box width follows the time string); capitals on row 7.
 - Font: "A" has no left gap; ":" is 1px wider; "(" and ")" sit 1px lower than in W95FA.
 - Also verified pixel for pixel: the desktop icon column in all three states, ten real labels, and the tray from the divider to the screen edge (icons excluded).
+- Menu bar: 20 rows under the title bar; item boxes on rows 1-18, each (text + 12) rounded up to a multiple of 8, with the text cell at x=6. An open item is navy with white text. Hovering another item while a menu is open just switches menus; clicking elsewhere closes it with no trace.
+- Drop-downs: open at the item's left edge on bar row 19. 3px frame. Items 17px tall, label cell at x=21 (capitals on rows 3-11, underline on row 13). Shortcut column at 21 + longest label + 8. Content width = max(21 + longest label + 21, shortcut column + longest shortcut + 19). Separator block 9px (3 space, grey, white, 4 space). Disabled text is plain #808080 with no emboss; hovered, it still gets the navy bar.
+- Font: U T H are 1px wider; V W X Z have no left gap and a 1px narrower cell (like A); "+" sits 1px higher.
+- Verified pixel for pixel: the menu bar at rest, all four Notepad menus open, hovered items, and a hovered disabled item. The only differences are the mouse pointer and Notepad's text caret.

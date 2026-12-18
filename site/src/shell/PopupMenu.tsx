@@ -1,10 +1,14 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
 import { ArrowGlyph } from "./glyphs";
+import { measureText, useFontReady } from "./textLayout";
 
 export type MenuEntry =
   | "sep"
   | {
+      /** Windows "&" markup marks the accelerator letter: "Sh&ut Down..." */
       label: string;
+      /** Keyboard shortcut shown in the right-hand column, e.g. "Ctrl+C" */
+      shortcut?: string;
       action?: () => void;
       submenu?: MenuEntry[];
       disabled?: boolean;
@@ -24,10 +28,12 @@ interface Props {
   large?: boolean;
   /** Root menus close on outside clicks; submenus leave that to their root. */
   root?: boolean;
+  /** Clicks inside this element don't count as "outside" (the menu bar that owns a drop-down). */
+  owner?: RefObject<HTMLElement | null>;
 }
 
 /** Renders Windows-style "&" accelerator markup: "Sh&ut Down" -> Sh<u>u</u>t Down. */
-function accel(label: string) {
+export function accel(label: string) {
   const i = label.indexOf("&");
   if (i < 0 || i === label.length - 1) return label;
   return (
@@ -39,35 +45,70 @@ function accel(label: string) {
   );
 }
 
+export const stripAccel = (label: string) => label.replace("&", "");
+
+/*
+ * Drop-down and right-click menu layout, measured from real Win95
+ * (reference/win95/notepad-*.png):
+ * - 3px frame (raised bevel + 1px padding); items 17px tall
+ * - label cell at x=21 of the content area, capitals on rows 3-11
+ * - shortcut column at 21 + longest label + 8
+ * - content width = max(21 + longest label + 21, shortcut column + longest shortcut + 19)
+ */
+const LABEL_X = 21;
+const TAB_GAP = 8;
+const LABEL_RIGHT = 21;
+const SHORTCUT_RIGHT = 19;
+
+function useMenuLayout(items: MenuEntry[], enabled: boolean) {
+  const fontReady = useFontReady();
+  return useMemo(() => {
+    if (!enabled) return null;
+    const entries = items.filter((i) => i !== "sep");
+    const maxLabel = Math.max(0, ...entries.map((i) => measureText(stripAccel(i.label), i.bold)));
+    const maxShortcut = Math.max(0, ...entries.map((i) => (i.shortcut ? measureText(i.shortcut) : 0)));
+    const tab = LABEL_X + maxLabel + TAB_GAP;
+    const content = Math.max(LABEL_X + maxLabel + LABEL_RIGHT, maxShortcut ? tab + maxShortcut + SHORTCUT_RIGHT : 0);
+    return { tab, width: content + 6 };
+  }, [items, enabled, fontReady]);
+}
+
 /** Win95 popup menu: hover highlights, hovering an item with ▸ opens its submenu to the right. */
-export function PopupMenu({ x, y, items, onClose, className = "", style, before, large, root = true }: Props) {
+export function PopupMenu({ x, y, items, onClose, className = "", style, before, large, root = true, owner }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const hasIcons = items.some((i) => i !== "sep" && i.icon);
+  const layout = useMenuLayout(items, !large && !hasIcons);
 
   useEffect(() => {
     if (!root) return;
     const onDown = (e: PointerEvent) => {
-      if (!ref.current?.contains(e.target as Node)) onClose();
+      const t = e.target as Node;
+      if (!ref.current?.contains(t) && !owner?.current?.contains(t)) onClose();
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     // Defer so the click that opened the menu doesn't immediately close it.
-    const t = setTimeout(() => {
+    const timer = setTimeout(() => {
       document.addEventListener("pointerdown", onDown);
       document.addEventListener("keydown", onKey);
     });
     return () => {
-      clearTimeout(t);
+      clearTimeout(timer);
       document.removeEventListener("pointerdown", onDown);
       document.removeEventListener("keydown", onKey);
     };
-  }, [onClose, root]);
+  }, [onClose, root, owner]);
 
   return (
     <div
       ref={ref}
-      className={`popup-menu${hasIcons && !large ? " with-icons" : ""} ${className}`}
-      style={{ left: x, top: y, ...style }}
+      className={`popup-menu${hasIcons && !large ? " with-icons" : ""}${layout ? " measured" : ""} ${className}`}
+      style={{
+        left: x,
+        top: y,
+        ...(layout && { width: layout.width, "--tab": `${layout.tab}px` }),
+        ...style,
+      } as React.CSSProperties}
       onContextMenu={(e) => e.preventDefault()}
     >
       {before}
@@ -87,7 +128,8 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
               }}
             >
               {it.icon && <img className={large ? "large-icon" : "small-icon"} src={it.icon} alt="" />}
-              <span>{accel(it.label)}</span>
+              <span className="label">{accel(it.label)}</span>
+              {it.shortcut && <span className="shortcut">{it.shortcut}</span>}
               {it.submenu && (
                 <span className="arrow">
                   <ArrowGlyph />
