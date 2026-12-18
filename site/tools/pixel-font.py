@@ -26,6 +26,16 @@ GRID = 80          # source units per pixel
 SHIFT = -50        # remove the 50-unit left side bearing
 TARGET_PX = 11     # font-size at which one grid cell = 1 CSS px
 
+# Letters that are 1px wider in real Windows 95 than in W95FA (and in the
+# 98.css conversion of MS Sans Serif). Measured from real Win95 captures:
+# the Start button, taskbar buttons and title bars. Letters not listed were
+# measured as correct or haven't been checked yet. Extend this table from
+# native-resolution Win95 screenshots.
+EXTRA_PX = {
+    "regular": set("MSDORN "),
+    "bold": set("S"),
+}
+
 
 def snap(v: float) -> int:
     return int(round(v / GRID)) * GRID
@@ -38,6 +48,7 @@ def main(src: str, dst: str, bold: bool = False) -> None:
     charstrings = top.CharStrings
     glyphset = font.getGlyphSet()
     hmtx = font["hmtx"]
+    uni = {g: u for u, g in font.getBestCmap().items()}
 
     worst = 0.0
     for name in font.getGlyphOrder():
@@ -50,6 +61,9 @@ def main(src: str, dst: str, bold: bool = False) -> None:
         # 1px apart) and 1px wider advance. Overlaps fill under nonzero winding.
         passes = (0, GRID) if bold else (0,)
         if bold and new_adv:
+            new_adv += GRID
+        ch = chr(uni[name]) if name in uni else None
+        if ch and ch in EXTRA_PX["bold" if bold else "regular"]:
             new_adv += GRID
         pen = T2CharStringPen(new_adv, glyphset)
         xs = []

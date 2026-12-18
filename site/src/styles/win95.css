@@ -604,9 +604,21 @@ u.acc {
   box-shadow: var(--button-pressed);
   padding: 2px 0 0 5px;
 }
-.start-button.pressed span {
-  outline: 1px dotted #000;
-  outline-offset: 0;
+/* Win95 focus rectangle: alternating pixels around the logo and text (measured from a real capture) */
+.start-button {
+  position: relative;
+}
+.start-button.pressed::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 4px;
+  bottom: 2px;
+  padding: 1px;
+  background: repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 .start-button img {
   width: 16px;
