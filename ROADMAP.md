@@ -19,6 +19,9 @@ feature.
 | Content | Keep as-is for now; reorganize later (e.g. an "Archive" folder) |
 | Web Work folder icons | Snap to a grid and reflow as the window is resized |
 | Hosting | Stay on Bluehost; automate deploys from GitHub |
+| Large game bundles (Quake, DOOM) | Git LFS |
+| UI font | "W95FA Grid": W95FA (OFL) snapped to the pixel grid, plus a true pixel bold (`site/tools/pixel-font.py`) |
+| Scaling | One zoom factor, snapped so every Win95 pixel = a whole number of screen pixels |
 
 ## Sizing strategy (the 1080p problem)
 
@@ -69,7 +72,7 @@ v3 plan:
 ## Phases
 
 1. **Prototype:** CSS window frame + taskbar at true size; test the scaling
-   on 1080p and Retina.
+   on 1080p and Retina. *(Built in `site/`; waiting for review on real monitors.)*
 2. Window manager + app registry.
 3. Taskbar, Start menu, right-click menus.
 4. Port the existing content as-is (the Web Work grid reflows on resize).
@@ -95,5 +98,6 @@ Plan: push to `main` → GitHub Actions builds → uploads to Bluehost.
 - [ ] Find the original PSD files.
 - [ ] Reset the Bluehost FTP password, or create a dedicated deploy account.
 - [ ] Choose the default scale after testing the prototype.
+- [ ] Set up Git LFS and commit the Quake bundle.
 - [ ] Replace Microsoft-branded assets (before launch).
 - [ ] Refresh the content and reorganize Web Work.

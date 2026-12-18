@@ -1,0 +1,121 @@
+import { asset } from "../asset";
+import { useEffect, useState } from "react";
+import { APPS, type AppId } from "../apps/registry";
+import { useDisplay } from "./display";
+import { PopupMenu, type MenuEntry } from "./PopupMenu";
+import { useWM } from "./windowManager";
+
+export function Taskbar() {
+  const { state, dispatch } = useWM();
+  const { info } = useDisplay();
+  const [startOpen, setStartOpen] = useState(false);
+
+  const open = (appId: AppId) => dispatch({ type: "open", appId, desktop: { w: info.desktopW, h: info.desktopH } });
+
+  const programs: MenuEntry[] = (["story", "music", "tech", "web", "chat"] as AppId[]).map((id) => ({
+    label: APPS[id].title,
+    icon: asset("/sprites/app-cowboy.png"),
+    action: () => open(id),
+  }));
+
+  const startItems: MenuEntry[] = [
+    { label: "Programs", icon: asset("/icons/folder.png"), submenu: programs },
+    { label: "Documents", icon: asset("/icons/notepad.png"), submenu: [{ label: "Resume.pdf", disabled: true }] },
+    {
+      label: "Settings",
+      icon: asset("/icons/my-tech.png"),
+      submenu: [{ label: "Display Properties", icon: asset("/sprites/app-cowboy.png"), action: () => open("display") }],
+    },
+    { label: "Find", disabled: true },
+    { label: "Help", disabled: true },
+    { label: "Run...", disabled: true },
+    "sep",
+    { label: "Shut Down...", icon: asset("/icons/my-story.png"), disabled: true },
+  ];
+
+  return (
+    <div className="taskbar">
+      <button
+        className={`start-button${startOpen ? " pressed" : ""}`}
+        onPointerDown={(e) => {
+          e.stopPropagation();
+          setStartOpen((o) => !o);
+        }}
+      >
+        <img src={asset("/sprites/start-logo.png")} alt="" />
+        <span>Start</span>
+      </button>
+
+      <div className="taskbar-grip" />
+      <div className="taskbar-grip handle" />
+      <div className="quick-launch">
+        <button title="Paint" tabIndex={-1}>
+          <img src={asset("/sprites/ql-paint.png")} alt="" />
+        </button>
+        <button title="Internet Explorer" tabIndex={-1}>
+          <img src={asset("/sprites/ql-ie.png")} alt="" />
+        </button>
+        <button title="Outlook Express" tabIndex={-1}>
+          <img src={asset("/sprites/ql-mail.png")} alt="" />
+        </button>
+      </div>
+      <div className="taskbar-grip" />
+      <div className="taskbar-grip handle" />
+
+      <div className="task-buttons">
+        {state.windows.map((w) => {
+            const app = APPS[w.appId];
+            const active = state.activeId === w.id && !w.minimized;
+            return (
+              <button
+                key={w.id}
+                className={`task-button${active ? " active" : ""}`}
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={() => dispatch({ type: "taskbarClick", id: w.id })}
+              >
+                <img src={app.titleIcon ?? asset("/sprites/app-cowboy.png")} alt="" />
+                <span>{app.title}</span>
+              </button>
+            );
+          })}
+      </div>
+
+      <div className="tray">
+        <img src={asset("/sprites/tray-scheduler.png")} alt="" />
+        <img src={asset("/sprites/tray-net.png")} alt="" />
+        <Clock />
+      </div>
+
+      {startOpen && (
+        <PopupMenu
+          className="start-menu"
+          large
+          items={startItems}
+          onClose={() => setStartOpen(false)}
+          before={
+            <div className="start-banner">
+              <span>
+                Windows<b>95</b>
+              </span>
+            </div>
+          }
+        />
+      )}
+    </div>
+  );
+}
+
+function Clock() {
+  const [now, setNow] = useState(new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  const time = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  const date = now.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" });
+  return (
+    <span className="clock" title={date}>
+      {time}
+    </span>
+  );
+}

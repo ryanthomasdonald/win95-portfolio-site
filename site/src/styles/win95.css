@@ -1,0 +1,829 @@
+/*
+ * Windows 95 chrome, in pure CSS, at true 1x size (96 DPI).
+ * The whole screen is magnified by `--scale` (see shell/scale.ts), so every
+ * value here is a real Win95 pixel.
+ */
+
+@font-face {
+  font-family: "W95FA Grid";
+  src: url("../assets/fonts/W95FA-Grid.woff2") format("woff2");
+  font-weight: 400;
+  font-display: block;
+}
+@font-face {
+  font-family: "W95FA Grid";
+  src: url("../assets/fonts/W95FA-Grid-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: block;
+}
+
+:root {
+  /* Win95 default ("Windows Standard") colour scheme */
+  --face: #c0c0c0;
+  --light: #dfdfdf; /* 3D light */
+  --hilight: #ffffff; /* 3D highlight */
+  --shadow: #808080; /* 3D shadow */
+  --dkshadow: #000000; /* 3D dark shadow */
+  --desktop: #008080;
+  --title-active: #000080;
+  --title-inactive: #808080;
+  --title-text: #ffffff;
+  --title-text-inactive: #c0c0c0;
+  --select: #000080;
+  --select-text: #ffffff;
+  --text: #000000;
+  --disabled: #808080;
+  --window: #ffffff;
+  --tooltip: #ffffe1;
+
+  /* Bevels (outer edge first) */
+  --raised-outer: inset -1px -1px var(--dkshadow), inset 1px 1px var(--light);
+  --raised-inner: inset -2px -2px var(--shadow), inset 2px 2px var(--hilight);
+  --raised: var(--raised-outer), var(--raised-inner);
+  /* Buttons swap the outer/inner light colours compared with window frames */
+  --button: inset -1px -1px var(--dkshadow), inset 1px 1px var(--hilight), inset -2px -2px var(--shadow),
+    inset 2px 2px var(--light);
+  --button-pressed: inset -1px -1px var(--hilight), inset 1px 1px var(--dkshadow), inset -2px -2px var(--light),
+    inset 2px 2px var(--shadow);
+  --sunken: inset -1px -1px var(--hilight), inset 1px 1px var(--shadow), inset -2px -2px var(--light),
+    inset 2px 2px var(--dkshadow);
+  --sunken-thin: inset -1px -1px var(--hilight), inset 1px 1px var(--shadow);
+  --raised-thin: inset -1px -1px var(--shadow), inset 1px 1px var(--hilight);
+
+  --checker: repeating-conic-gradient(var(--hilight) 0 25%, var(--face) 0 50%) 0 0 / 2px 2px;
+
+  --font: "W95FA Grid", "MS Sans Serif", sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+body {
+  font-family: var(--font);
+  font-size: 11px;
+  line-height: 13px;
+  color: var(--text);
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  text-rendering: optimizeSpeed;
+  font-synthesis: none;
+}
+
+img,
+.pixelated {
+  image-rendering: pixelated;
+  -webkit-user-drag: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- Screen (the magnified "monitor") ---------- */
+
+.screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  zoom: var(--scale);
+  width: calc(100vw / var(--scale));
+  height: calc(100dvh / var(--scale));
+  overflow: hidden;
+  background: var(--desktop);
+  user-select: none;
+  cursor: default;
+}
+
+.desktop {
+  position: absolute;
+  inset: 0 0 28px 0;
+}
+
+/* ---------- Desktop icons ---------- */
+
+.desktop-icon {
+  position: absolute;
+  width: 75px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+.desktop-icon .icon-img {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+/* Selected icon: Win95 overlays a 50% dither of the selection colour */
+.desktop-icon .icon-img::after,
+.folder-item .icon-img::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-conic-gradient(var(--select) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center no-repeat;
+  opacity: 0;
+}
+.desktop-icon.selected .icon-img::after,
+.folder-item.selected .icon-img::after {
+  opacity: 1;
+}
+.desktop-icon .label,
+.folder-item .label {
+  padding: 0 1px 1px;
+  max-width: 75px;
+  text-align: center;
+  color: var(--hilight);
+  word-wrap: break-word;
+}
+.desktop-icon.selected .label {
+  background: var(--select);
+  color: var(--select-text);
+}
+.desktop-icon.selected:focus .label {
+  outline: 1px dotted var(--hilight);
+  outline-offset: -1px;
+}
+
+/* ---------- Windows ---------- */
+
+.window {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  padding: 3px;
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+.window.maximized {
+  box-shadow: none;
+}
+
+.title-bar {
+  flex: none;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 2px 0 2px;
+  background: var(--title-inactive);
+  color: var(--title-text-inactive);
+}
+.window.active .title-bar {
+  background: var(--title-active);
+  color: var(--title-text);
+}
+.title-bar .title-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.title-bar .title-text {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.caption-buttons {
+  display: flex;
+  flex: none;
+}
+.caption-btn {
+  width: 16px;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: var(--face);
+  box-shadow: var(--button);
+  display: grid;
+  place-items: center;
+  color: #000;
+}
+.caption-btn:active {
+  box-shadow: var(--button-pressed);
+}
+.caption-btn:active svg {
+  transform: translate(1px, 1px);
+}
+.caption-btn.close {
+  margin-left: 2px;
+}
+.caption-btn svg {
+  display: block;
+  shape-rendering: crispEdges;
+}
+
+.menu-bar {
+  flex: none;
+  display: flex;
+  height: 18px;
+  margin-top: 1px;
+}
+.menu-bar .menu-item {
+  padding: 2px 6px 3px;
+  border: 0;
+  background: none;
+}
+.menu-bar .menu-item:active {
+  box-shadow: var(--sunken-thin);
+}
+u.acc {
+  text-decoration: underline;
+  text-underline-offset: 1px;
+}
+
+.window-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  margin-top: 2px;
+}
+.window-body.white {
+  background: var(--window);
+  box-shadow: var(--sunken);
+  padding: 2px;
+}
+.window-body.face {
+  padding: 6px 4px 4px;
+}
+
+/* Resize handles sit on the 3px+1px frame */
+.resize {
+  position: absolute;
+  z-index: 1;
+}
+.resize.n,
+.resize.s {
+  left: 4px;
+  right: 4px;
+  height: 4px;
+  cursor: ns-resize;
+}
+.resize.e,
+.resize.w {
+  top: 4px;
+  bottom: 4px;
+  width: 4px;
+  cursor: ew-resize;
+}
+.resize.n {
+  top: 0;
+}
+.resize.s {
+  bottom: 0;
+}
+.resize.e {
+  right: 0;
+}
+.resize.w {
+  left: 0;
+}
+.resize.ne,
+.resize.nw,
+.resize.se,
+.resize.sw {
+  width: 12px;
+  height: 12px;
+}
+.resize.ne {
+  top: 0;
+  right: 0;
+  cursor: nesw-resize;
+}
+.resize.sw {
+  bottom: 0;
+  left: 0;
+  cursor: nesw-resize;
+}
+.resize.nw {
+  top: 0;
+  left: 0;
+  cursor: nwse-resize;
+}
+.resize.se {
+  bottom: 0;
+  right: 0;
+  cursor: nwse-resize;
+}
+
+/* Win95 outline drag: a 4px dithered rectangle drawn in XOR */
+.drag-outline {
+  position: absolute;
+  z-index: 100000;
+  pointer-events: none;
+  padding: 4px;
+  background: repeating-conic-gradient(#fff 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  mix-blend-mode: difference;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* ---------- Controls ---------- */
+
+.btn {
+  min-width: 75px;
+  height: 23px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--face);
+  box-shadow: var(--button);
+  outline: none;
+}
+.btn:active {
+  box-shadow: var(--button-pressed);
+}
+.btn:active > span {
+  position: relative;
+  top: 1px;
+  left: 1px;
+}
+.btn.default {
+  box-shadow: inset 0 0 0 1px var(--dkshadow), inset -2px -2px var(--dkshadow), inset 1px 1px var(--hilight) /* */,
+    inset -3px -3px var(--shadow), inset 2px 2px var(--hilight);
+}
+.btn.default:active {
+  box-shadow: inset 0 0 0 1px var(--dkshadow), inset 0 0 0 2px var(--shadow);
+}
+.btn:focus-visible > span,
+.btn.default:focus > span {
+  outline: 1px dotted var(--text);
+  outline-offset: 2px;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.checkbox input {
+  appearance: none;
+  margin: 0;
+  width: 13px;
+  height: 13px;
+  background: var(--window);
+  box-shadow: var(--sunken);
+  display: grid;
+  place-items: center;
+}
+.checkbox input:checked {
+  background: var(--window)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h1v3H6v1H5v1H4v1H3v1H2V6H1V5H0V2h1v1h1v1h1V3h1V2h1V1h1z'/%3E%3C/svg%3E")
+    center no-repeat;
+}
+
+.groupbox {
+  position: relative;
+  margin: 8px 0 0;
+  padding: 12px 8px 8px;
+  border: 0;
+  box-shadow: inset -1px -1px var(--hilight), inset 1px 1px var(--shadow), inset -2px -2px var(--shadow),
+    inset 2px 2px var(--hilight);
+}
+.groupbox > legend {
+  position: absolute;
+  top: -6px;
+  left: 6px;
+  padding: 0 2px;
+  background: var(--face);
+}
+
+/* Trackbar ("Desktop area" slider) */
+.trackbar {
+  appearance: none;
+  width: 100%;
+  height: 21px;
+  margin: 0;
+  background: transparent;
+}
+.trackbar::-webkit-slider-runnable-track {
+  height: 4px;
+  box-shadow: var(--sunken);
+  background: var(--face);
+}
+.trackbar::-moz-range-track {
+  height: 4px;
+  box-shadow: var(--sunken);
+  background: var(--face);
+}
+.trackbar::-webkit-slider-thumb {
+  appearance: none;
+  width: 11px;
+  height: 21px;
+  margin-top: -9px;
+  border: 0;
+  background: var(--face);
+  box-shadow: var(--button);
+}
+.trackbar::-moz-range-thumb {
+  width: 11px;
+  height: 21px;
+  border: 0;
+  border-radius: 0;
+  background: var(--face);
+  box-shadow: var(--button);
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  padding-left: 2px;
+  position: relative;
+  z-index: 1;
+}
+.tab {
+  position: relative;
+  height: 18px;
+  margin-top: 2px;
+  margin-bottom: -1px;
+  padding: 0 6px;
+  border: 0;
+  background: var(--face);
+  box-shadow: inset 1px 1px var(--hilight), inset -1px 0 var(--dkshadow), inset -2px 0 var(--shadow),
+    inset 2px 2px var(--light);
+  clip-path: polygon(2px 0, calc(100% - 2px) 0, 100% 2px, 100% 100%, 0 100%, 0 2px);
+}
+.tab.selected {
+  height: 21px;
+  margin: 0 -2px -2px;
+  padding: 0 8px;
+  z-index: 2;
+}
+.tab-panel {
+  padding: 12px 10px 10px;
+  box-shadow: var(--raised);
+  background: var(--face);
+}
+
+/* ---------- Menus (Start menu, context menus) ---------- */
+
+.popup-menu {
+  position: absolute;
+  z-index: 200000;
+  padding: 3px;
+  background: var(--face);
+  box-shadow: var(--raised);
+  min-width: 120px;
+}
+.popup-menu .mi {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 17px;
+  padding: 0 16px 0 20px;
+  white-space: nowrap;
+}
+.popup-menu .mi:not(.disabled):hover,
+.popup-menu .mi.open {
+  background: var(--select);
+  color: var(--select-text);
+}
+.popup-menu .mi.disabled {
+  color: var(--disabled);
+  text-shadow: 1px 1px var(--hilight);
+}
+.popup-menu .mi.bold {
+  font-weight: 700;
+}
+.popup-menu .mi .arrow {
+  position: absolute;
+  right: 6px;
+  top: 4px;
+}
+.popup-menu .sep {
+  height: 2px;
+  margin: 3px 1px;
+  box-shadow: inset 0 1px var(--shadow), inset 0 -1px var(--hilight);
+}
+.popup-menu .mi .small-icon {
+  position: absolute;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+}
+.popup-menu.with-icons .mi {
+  padding-left: 26px;
+  height: 20px;
+}
+
+/* Start menu: large-icon items + vertical "Windows95" banner */
+.start-menu {
+  display: flex;
+  padding: 3px 3px 3px 3px;
+  bottom: 27px;
+  left: 2px;
+  min-width: 0;
+}
+.start-banner {
+  width: 21px;
+  background: var(--shadow);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 4px;
+}
+.start-banner span {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: 22px;
+  line-height: 21px;
+  font-weight: 700;
+  color: var(--face);
+  letter-spacing: 0;
+}
+.start-banner b {
+  color: var(--hilight);
+  font-weight: 400;
+}
+.start-items {
+  min-width: 140px;
+}
+.start-items .mi {
+  height: 32px;
+  padding: 0 20px 0 42px;
+}
+.start-items .mi .large-icon {
+  position: absolute;
+  left: 4px;
+  top: 0;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  object-position: center;
+}
+
+/* ---------- Taskbar ---------- */
+
+.taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  padding: 4px 2px 2px;
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  background: var(--face);
+  box-shadow: inset 0 1px var(--light), inset 0 2px var(--hilight);
+  z-index: 150000;
+}
+.start-button {
+  flex: none;
+  width: 54px;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 0 0 3px;
+  border: 0;
+  background: var(--face);
+  box-shadow: var(--button);
+  font-weight: 700;
+  outline: none;
+}
+.start-button.pressed {
+  box-shadow: var(--button-pressed);
+  padding: 1px 0 0 4px;
+}
+.start-button.pressed span {
+  outline: 1px dotted #000;
+  outline-offset: 0;
+}
+.start-button img {
+  width: 16px;
+  height: 16px;
+}
+.taskbar-grip {
+  flex: none;
+  width: 2px;
+  margin: 0 2px 0 3px;
+  box-shadow: var(--sunken-thin);
+}
+.taskbar-grip.handle {
+  width: 3px;
+  margin: 0 1px;
+  box-shadow: var(--raised-thin);
+}
+.quick-launch {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.quick-launch button {
+  width: 23px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+}
+.quick-launch button:hover {
+  box-shadow: var(--raised-thin);
+}
+.quick-launch button:active {
+  box-shadow: var(--sunken-thin);
+}
+.task-buttons {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 3px;
+}
+.task-button {
+  flex: 0 1 160px;
+  min-width: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0 4px 0 3px;
+  border: 0;
+  background: var(--face);
+  box-shadow: var(--button);
+  text-align: left;
+  outline: none;
+}
+.task-button img {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+.task-button span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.task-button.active {
+  box-shadow: var(--button-pressed);
+  background: var(--checker);
+  font-weight: 700;
+  padding-top: 1px;
+}
+.tray {
+  flex: none;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 6px 0 3px;
+  box-shadow: var(--sunken-thin);
+}
+.tray img {
+  width: 16px;
+  height: 16px;
+}
+.tray .clock {
+  margin-left: 6px;
+  min-width: 46px;
+  text-align: right;
+}
+
+/* ---------- Tooltip ---------- */
+.tooltip {
+  position: absolute;
+  z-index: 300000;
+  padding: 1px 3px 2px;
+  background: var(--tooltip);
+  border: 1px solid #000;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Explorer-style folder view (Web Work) ---------- */
+
+.folder-view {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 75px);
+  grid-auto-rows: 70px;
+  justify-content: start;
+  padding: 6px 0 0 2px;
+  min-height: 100%;
+}
+.folder-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  outline: none;
+}
+.folder-item .icon-img {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+}
+.folder-item .label {
+  color: var(--text);
+}
+.folder-item.selected .label {
+  background: var(--select);
+  color: var(--select-text);
+}
+
+.status-bar {
+  flex: none;
+  display: flex;
+  gap: 2px;
+  margin-top: 2px;
+  height: 20px;
+}
+.status-bar > div {
+  flex: 1;
+  padding: 3px 4px;
+  box-shadow: var(--sunken-thin);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* ---------- Display Properties bits ---------- */
+.monitor {
+  width: 184px;
+  margin: 0 auto 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.monitor-bezel {
+  width: 160px;
+  height: 112px;
+  padding: 9px 10px 14px;
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+.monitor-screen {
+  position: relative;
+  height: 100%;
+  background: var(--desktop);
+  box-shadow: var(--sunken-thin);
+}
+.monitor-taskbar {
+  position: absolute;
+  left: 1px;
+  right: 1px;
+  bottom: 1px;
+  height: 5px;
+  background: var(--face);
+  box-shadow: inset 0 1px var(--hilight);
+}
+.monitor-neck {
+  width: 60px;
+  height: 6px;
+  background: var(--face);
+  box-shadow: inset -1px 0 var(--dkshadow), inset 1px 0 var(--hilight);
+}
+.monitor-base {
+  width: 100px;
+  height: 8px;
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+.readout {
+  border-collapse: collapse;
+}
+.readout td {
+  padding: 0 8px 2px 0;
+}
+
+/* ---------- Document content ---------- */
+.doc {
+  padding: 6px 10px;
+  font-size: 11px;
+  line-height: 13px;
+  user-select: text;
+  cursor: auto;
+}
+.doc p {
+  margin: 0 0 13px;
+}
+.doc .howdy {
+  display: block;
+  margin: 4px auto 10px;
+}
+.doc a {
+  color: #0000ff;
+}
+.popup-menu {
+  color: var(--text);
+  font-weight: 400;
+}

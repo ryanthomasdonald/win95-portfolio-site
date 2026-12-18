@@ -1,0 +1,112 @@
+"""Snap W95FA onto an exact pixel grid.
+
+W95FA (by Alina Sava / FontsArena, SIL Open Font License) is drawn as pixel
+art: every outline coordinate sits on an 80-unit grid. But each glyph has a
+50-unit left side bearing and an advance that is 20 units too wide. So at any
+font size the glyphs start between pixels and drift sideways, and browsers
+anti-alias them.
+
+This script makes a derivative ("W95FA Grid"):
+  * moves each glyph so its outlines land on whole grid cells,
+  * rounds advance widths and vertical metrics to whole grid cells,
+  * sets unitsPerEm so that one grid cell = 1px at `font-size: 11px`
+    (the nominal size of Win95's MS Sans Serif 8pt UI font).
+
+Usage:  python3 tools/pixel-font.py tools/source/W95FA.otf src/assets/fonts/W95FA-Grid.woff2
+        python3 tools/pixel-font.py tools/source/W95FA.otf src/assets/fonts/W95FA-Grid-Bold.woff2 --bold
+"""
+
+import sys
+
+from fontTools.pens.recordingPen import RecordingPen
+from fontTools.pens.t2CharStringPen import T2CharStringPen
+from fontTools.ttLib import TTFont
+
+GRID = 80          # source units per pixel
+SHIFT = -50        # remove the 50-unit left side bearing
+TARGET_PX = 11     # font-size at which one grid cell = 1 CSS px
+
+
+def snap(v: float) -> int:
+    return int(round(v / GRID)) * GRID
+
+
+def main(src: str, dst: str, bold: bool = False) -> None:
+    font = TTFont(src)
+    cff = font["CFF "].cff
+    top = cff.topDictIndex[0]
+    charstrings = top.CharStrings
+    glyphset = font.getGlyphSet()
+    hmtx = font["hmtx"]
+
+    worst = 0.0
+    for name in font.getGlyphOrder():
+        adv, _lsb = hmtx[name]
+        rec = RecordingPen()
+        glyphset[name].draw(rec)
+
+        new_adv = max(0, snap(adv - 20))
+        # Win95-style bold: every stroke 1px wider (draw the glyph twice,
+        # 1px apart) and 1px wider advance. Overlaps fill under nonzero winding.
+        passes = (0, GRID) if bold else (0,)
+        if bold and new_adv:
+            new_adv += GRID
+        pen = T2CharStringPen(new_adv, glyphset)
+        xs = []
+        ops = [(op, [(x + dx, y) for x, y in args]) for dx in passes for op, args in rec.value]
+        for op, args in ops:
+            pts = []
+            for x, y in args:
+                nx, ny = x + SHIFT, y
+                worst = max(worst, abs(nx - snap(nx)), abs(ny - snap(ny)))
+                pts.append((snap(nx), snap(ny)))
+                xs.append(snap(nx))
+            getattr(pen, {"moveTo": "moveTo", "lineTo": "lineTo", "curveTo": "curveTo",
+                          "qCurveTo": "qCurveTo", "closePath": "closePath",
+                          "endPath": "endPath"}[op])(*pts)
+        cs = pen.getCharString(private=top.Private, globalSubrs=cff.GlobalSubrs)
+        charstrings[name] = cs
+        hmtx[name] = (new_adv, min(xs) if xs else 0)
+
+    # Scale so GRID units == 1px at TARGET_PX: unitsPerEm = GRID * TARGET_PX.
+    upm = GRID * TARGET_PX
+    font["head"].unitsPerEm = upm
+    top.FontMatrix = [1.0 / upm, 0, 0, 1.0 / upm, 0, 0]
+
+    # Vertical metrics on whole pixels: 11px ascent + 2px descent = 13px line.
+    asc, desc = 11 * GRID, 2 * GRID
+    hhea, os2 = font["hhea"], font["OS/2"]
+    hhea.ascent, hhea.descent, hhea.lineGap = asc, -desc, 0
+    os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = asc, -desc, 0
+    os2.usWinAscent, os2.usWinDescent = asc, desc
+    os2.fsSelection |= 1 << 7  # USE_TYPO_METRICS
+
+    family = "W95FA Grid"
+    style = "Bold" if bold else "Regular"
+    if bold:
+        font["OS/2"].usWeightClass = 700
+        font["OS/2"].fsSelection = (font["OS/2"].fsSelection & ~1 & ~(1 << 6)) | (1 << 5)
+        font["head"].macStyle |= 1
+    for rec in font["name"].names:
+        if rec.nameID in (1, 16):
+            rec.string = family
+        elif rec.nameID in (2, 17):
+            rec.string = style
+        elif rec.nameID == 4:
+            rec.string = f"{family} {style}"
+        elif rec.nameID == 6:
+            rec.string = f"W95FAGrid-{style}"
+        elif rec.nameID == 3:
+            rec.string = f"1.002-grid;W95FAGrid-{style}"
+        elif rec.nameID == 5:
+            rec.string = "Version 1.002; pixel-grid derivative of W95FA by Alina Sava (SIL OFL 1.1)"
+    top.FullName = top.FamilyName = "W95FA Grid"
+    cff.fontNames = [f"W95FAGrid-{style}"]
+
+    font.flavor = "woff2"
+    font.save(dst)
+    print(f"wrote {dst}; largest off-grid correction: {worst:.2f} units")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2], bold="--bold" in sys.argv[3:])
