@@ -27,10 +27,13 @@ SHIFT = -50        # remove the 50-unit left side bearing
 TARGET_PX = 11     # font-size at which one grid cell = 1 CSS px
 
 # Letters that are 1px wider in real Windows 95 than in W95FA (and in the
-# 98.css conversion of MS Sans Serif). Measured from real Win95 captures:
-# the Start button, taskbar buttons and title bars. Letters not listed were
-# measured as correct or haven't been checked yet. Extend this table from
-# native-resolution Win95 screenshots.
+# 98.css conversion of MS Sans Serif). Measured from real Win95 captures
+# (Start button, taskbar, title bars, menus, Explorer and Start menu labels).
+# With this table applied, ~65 words from real Win95 screenshots match to the pixel.
+# Verified widths so far:
+#   regular: A-I K-P R-V, a-p r-y, 2 4 5 6 8 . : ( / space
+#   bold:    C P S a e l n o r t space
+# Everything else is unverified; extend this table from more real screenshots.
 EXTRA_PX = {
     "regular": set("MSDORN "),
     "bold": set("S"),

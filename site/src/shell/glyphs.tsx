@@ -16,7 +16,7 @@ export const CloseGlyph = () =>
     <path d="M0 0h2v1h1v1h2V1h1V0h2v1H7v1H6v1H5v1h1v1h1v1h1v1H6V6H5V5H3v1H2v1H0V6h1V5h1V4h1V3H2V2H1V1H0z" />,
   );
 
-export const MinimizeGlyph = () => <span style={{ marginTop: 6 }}>{svg(6, 2, rects([[0, 0, 6, 2]]))}</span>;
+export const MinimizeGlyph = () => svg(6, 2, rects([[0, 0, 6, 2]]));
 
 export const MaximizeGlyph = () =>
   svg(9, 9, <path fillRule="evenodd" d="M0 0h9v9H0zM1 2v6h7V2z" />);

@@ -20,7 +20,9 @@
 :root {
   /* Win95 default ("Windows Standard") colour scheme */
   --face: #c0c0c0;
-  --light: #dfdfdf; /* 3D light */
+  /* 3D light. Windows 95 uses the face colour here (verified against real Win95
+     screenshots); #dfdfdf is the Windows 98 value. */
+  --light: #c0c0c0;
   --hilight: #ffffff; /* 3D highlight */
   --shadow: #808080; /* 3D shadow */
   --dkshadow: #000000; /* 3D dark shadow */
@@ -163,11 +165,12 @@ button {
 
 /* ---------- Windows ---------- */
 
+/* Win95 sizing frame: 2px bevel + 2px face = 4px on every side */
 .window {
   position: absolute;
   display: flex;
   flex-direction: column;
-  padding: 3px;
+  padding: 4px;
   background: var(--face);
   box-shadow: var(--raised);
 }
@@ -175,11 +178,16 @@ button {
   box-shadow: none;
 }
 
+/*
+ * Title bar, measured from real Win95: 18px tall; icon 16x16 at (2,1);
+ * text starts at x=21 with capitals on rows 4-12; caption buttons 16x14
+ * at y=2, 2px from the right edge, 2px gap before Close.
+ */
 .title-bar {
   flex: none;
   height: 18px;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 3px;
   padding: 0 2px 0 2px;
   background: var(--title-inactive);
@@ -193,10 +201,12 @@ button {
   width: 16px;
   height: 16px;
   flex: none;
+  margin-top: 1px;
 }
 .title-bar .title-text {
   flex: 1;
   min-width: 0;
+  padding-top: 3px;
   font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
@@ -205,17 +215,37 @@ button {
 .caption-buttons {
   display: flex;
   flex: none;
+  margin-top: 2px;
 }
 .caption-btn {
+  position: relative;
   width: 16px;
   height: 14px;
   padding: 0;
   border: 0;
   background: var(--face);
   box-shadow: var(--button);
-  display: grid;
-  place-items: center;
   color: #000;
+}
+/* Glyph positions inside the 16x14 button, from real Win95 */
+.caption-btn svg {
+  position: absolute;
+}
+.caption-btn.min svg {
+  left: 4px;
+  top: 9px;
+}
+.caption-btn.max svg {
+  left: 3px;
+  top: 2px;
+}
+.caption-btn.restore svg {
+  left: 4px;
+  top: 2px;
+}
+.caption-btn.close svg {
+  left: 4px;
+  top: 3px;
 }
 .caption-btn:active {
   box-shadow: var(--button-pressed);

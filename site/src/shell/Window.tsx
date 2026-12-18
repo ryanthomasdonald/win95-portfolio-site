@@ -24,7 +24,8 @@ export function Window({ win }: { win: WinState }) {
   const deskW = info.desktopW;
   const deskH = info.desktopH - TASKBAR_H;
 
-  const rect: Rect = win.maximized ? { x: -3, y: -3, w: deskW + 6, h: deskH + 6 } : win;
+  // Maximized windows push their 4px frame just off-screen, as Win95 does.
+  const rect: Rect = win.maximized ? { x: -4, y: -4, w: deskW + 8, h: deskH + 8 } : win;
 
   const begin = (e: RPointerEvent, edge: Edge | "move") => {
     if (e.button !== 0 || win.maximized) return;
@@ -151,7 +152,7 @@ export function Window({ win }: { win: WinState }) {
             {app.dialog ? null : (
               <>
                 <button
-                  className="caption-btn"
+                  className="caption-btn min"
                   tabIndex={-1}
                   aria-label="Minimize"
                   onClick={() => dispatch({ type: "minimize", id: win.id })}
@@ -159,7 +160,7 @@ export function Window({ win }: { win: WinState }) {
                   <MinimizeGlyph />
                 </button>
                 <button
-                  className="caption-btn"
+                  className={`caption-btn ${win.maximized ? "restore" : "max"}`}
                   tabIndex={-1}
                   aria-label={win.maximized ? "Restore" : "Maximize"}
                   disabled={app.resizable === false}
