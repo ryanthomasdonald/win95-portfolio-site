@@ -44,7 +44,10 @@ export function Taskbar() {
         ref={startButton}
         className={`start-button${startOpen ? " pressed" : ""}`}
         onPointerDown={(e) => {
-          if (e.button === 0) setStartOpen((o) => !o);
+          if (e.button !== 0) return;
+          // Win95: opening the Start menu deselects the active window.
+          if (!startOpen) dispatch({ type: "blur" });
+          setStartOpen(!startOpen);
         }}
       >
         <img src={asset("/sprites/start-logo.png")} alt="" />
