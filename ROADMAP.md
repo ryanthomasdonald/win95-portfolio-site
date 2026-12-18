@@ -99,5 +99,6 @@ Plan: push to `main` → GitHub Actions builds → uploads to Bluehost.
 - [ ] Reset the Bluehost FTP password, or create a dedicated deploy account.
 - [ ] Choose the default scale after testing the prototype.
 - [ ] Set up Git LFS and commit the Quake bundle.
+- [ ] Verify the tray clock's spacing (11px before / 10px after) with a 2-digit hour, e.g. "12:59 PM" (only "6:02 PM" measured so far).
 - [ ] Replace Microsoft-branded assets (before launch).
 - [ ] Refresh the content and reorganize Web Work.
