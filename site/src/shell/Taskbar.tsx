@@ -1,5 +1,5 @@
 import { asset } from "../asset";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { APPS, type AppId } from "../apps/registry";
 import { useDisplay } from "./display";
 import { PopupMenu, type MenuEntry } from "./PopupMenu";
@@ -9,6 +9,10 @@ export function Taskbar() {
   const { state, dispatch } = useWM();
   const { info } = useDisplay();
   const [startOpen, setStartOpen] = useState(false);
+  const startButton = useRef<HTMLButtonElement>(null);
+  // Win95: a press on a taskbar button that closes the open Start menu only closes
+  // the menu; it doesn't also activate or minimize that window.
+  const swallowTaskClick = useRef(0);
 
   const open = (appId: AppId) => dispatch({ type: "open", appId, desktop: { w: info.desktopW, h: info.desktopH } });
 
@@ -37,10 +41,10 @@ export function Taskbar() {
   return (
     <div className="taskbar">
       <button
+        ref={startButton}
         className={`start-button${startOpen ? " pressed" : ""}`}
         onPointerDown={(e) => {
-          e.stopPropagation();
-          setStartOpen((o) => !o);
+          if (e.button === 0) setStartOpen((o) => !o);
         }}
       >
         <img src={asset("/sprites/start-logo.png")} alt="" />
@@ -72,7 +76,13 @@ export function Taskbar() {
                 key={w.id}
                 className={`task-button${active ? " active" : ""}`}
                 onPointerDown={(e) => e.preventDefault()}
-                onClick={() => dispatch({ type: "taskbarClick", id: w.id })}
+                onClick={(e) => {
+                  if (swallowTaskClick.current && e.timeStamp - swallowTaskClick.current < 2000) {
+                    swallowTaskClick.current = 0;
+                    return;
+                  }
+                  dispatch({ type: "taskbarClick", id: w.id });
+                }}
               >
                 <img src={app.titleIcon ?? asset("/sprites/app-cowboy.png")} alt="" />
                 <span>{app.title}</span>
@@ -93,7 +103,11 @@ export function Taskbar() {
           className="start-menu"
           large
           items={startItems}
-          onClose={() => setStartOpen(false)}
+          owner={startButton}
+          onClose={(press) => {
+            setStartOpen(false);
+            if (press && (press.target as Element).closest?.(".task-button")) swallowTaskClick.current = press.timeStamp;
+          }}
           before={
             <div
               className="start-banner"

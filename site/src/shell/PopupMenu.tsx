@@ -20,7 +20,8 @@ interface Props {
   x?: number;
   y?: number;
   items: MenuEntry[];
-  onClose: () => void;
+  /** Called with the pointer event when an outside press closed the menu. */
+  onClose: (outsidePress?: PointerEvent) => void;
   className?: string;
   style?: React.CSSProperties;
   /** Extra content rendered before the items (the Start menu banner). */
@@ -80,24 +81,29 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
   const hasIcons = items.some((i) => i !== "sep" && i.icon);
   const layout = useMenuLayout(items, !large && !hasIcons);
 
+  // Keep the latest onClose without re-attaching listeners on every render.
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
+
+  /*
+   * Any press outside the menu (and outside its owner: the Start button or menu
+   * bar) closes it. The listener runs in the capture phase, before anything else
+   * reacts to the click, and stays attached for the menu's whole life.
+   */
   useEffect(() => {
     if (!root) return;
     const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
-      if (!ref.current?.contains(t) && !owner?.current?.contains(t)) onClose();
+      if (!ref.current?.contains(t) && !owner?.current?.contains(t)) closeRef.current(e);
     };
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    // Defer so the click that opened the menu doesn't immediately close it.
-    const timer = setTimeout(() => {
-      document.addEventListener("pointerdown", onDown);
-      document.addEventListener("keydown", onKey);
-    });
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && closeRef.current();
+    document.addEventListener("pointerdown", onDown, true);
+    document.addEventListener("keydown", onKey);
     return () => {
-      clearTimeout(timer);
-      document.removeEventListener("pointerdown", onDown);
+      document.removeEventListener("pointerdown", onDown, true);
       document.removeEventListener("keydown", onKey);
     };
-  }, [onClose, root, owner]);
+  }, [root, owner]);
 
   return (
     <div
@@ -124,7 +130,7 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
               onClick={() => {
                 if (it.disabled || it.submenu) return;
                 it.action?.();
-                onClose();
+                closeRef.current();
               }}
             >
               {it.icon && <img className={large ? "large-icon" : "small-icon"} src={it.icon} alt="" />}
@@ -139,7 +145,7 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
                 <PopupMenu
                   root={false}
                   items={it.submenu}
-                  onClose={onClose}
+                  onClose={() => onClose()}
                   style={{ left: "100%", top: -3, marginLeft: -3 }}
                 />
               )}
