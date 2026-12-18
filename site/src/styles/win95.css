@@ -118,18 +118,44 @@ button {
 .desktop-icon {
   position: absolute;
   width: 75px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  height: 75px;
   outline: none;
 }
 .desktop-icon .icon-img {
-  position: relative;
+  position: absolute;
   width: 32px;
   height: 32px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 4px;
+}
+.desktop-icon .icon-img img {
+  display: block;
+}
+.desktop-icon .label-line {
+  position: absolute;
+  white-space: pre;
+  color: var(--hilight);
+}
+.desktop-icon .label-box {
+  position: absolute;
+}
+.desktop-icon.selected .label-box {
+  background: var(--select);
+}
+/* Selected and focused: the same dotted focus rectangle, which shows yellow on navy */
+.desktop-icon.selected.focused .label-box::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  background: repeating-conic-gradient(#ffff00 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+/* Focused but not selected: Win95's dotted focus rectangle, which shows red on the teal desktop */
+.desktop-icon.focused:not(.selected) .label-box {
+  padding: 1px;
+  background: repeating-conic-gradient(#ff0000 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 /* Selected icon: Win95 overlays a 50% dither of the selection colour */
 .desktop-icon .icon-img::after,
@@ -137,7 +163,7 @@ button {
   content: "";
   position: absolute;
   inset: 0;
-  background: repeating-conic-gradient(var(--select) 0 25%, transparent 0 50%) 0 0 / 2px 2px;
+  background: repeating-conic-gradient(var(--select) 0 25%, transparent 0 50%) 1px 0 / 2px 2px;
   -webkit-mask: var(--icon) center / contain no-repeat;
   mask: var(--icon) center no-repeat;
   opacity: 0;
@@ -146,21 +172,12 @@ button {
 .folder-item.selected .icon-img::after {
   opacity: 1;
 }
-.desktop-icon .label,
 .folder-item .label {
   padding: 0 1px 1px;
   max-width: 75px;
   text-align: center;
   color: var(--hilight);
   word-wrap: break-word;
-}
-.desktop-icon.selected .label {
-  background: var(--select);
-  color: var(--select-text);
-}
-.desktop-icon.selected:focus .label {
-  outline: 1px dotted var(--hilight);
-  outline-offset: -1px;
 }
 
 /* ---------- Windows ---------- */
@@ -641,8 +658,8 @@ u.acc {
   position: absolute;
   left: 3px;
   right: 3px;
-  top: 4px;
-  bottom: 2px;
+  top: 3px;
+  bottom: 3px;
   padding: 1px;
   background: repeating-conic-gradient(#000 0 25%, transparent 0 50%) 0 0 / 2px 2px;
   -webkit-mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
@@ -729,23 +746,30 @@ u.acc {
   font-weight: 700;
   padding-top: 4px;
 }
+/*
+ * Notification area, measured from real Win95 (reference/win95/tray.png):
+ * sunken box the full button height, 2px after an etched divider and 2px from the
+ * screen edge; 16x16 icons at (3,3), 1px apart; the clock text has 11px of space
+ * before it and 10px after, so the tray's width follows the time string; capitals on row 7.
+ */
 .tray {
   flex: none;
   height: 22px;
   display: flex;
-  align-items: center;
-  gap: 1px;
-  padding: 0 6px 0 3px;
+  align-items: flex-start;
+  padding: 3px 1px 0 3px;
   box-shadow: var(--sunken-thin);
 }
 .tray img {
   width: 16px;
   height: 16px;
 }
+.tray img + img {
+  margin-left: 1px;
+}
 .tray .clock {
-  margin-left: 6px;
-  min-width: 46px;
-  text-align: right;
+  margin: 3px 10px 0 11px;
+  white-space: nowrap;
 }
 
 /* ---------- Tooltip ---------- */

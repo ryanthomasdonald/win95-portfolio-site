@@ -19,6 +19,10 @@ Win95 pixel). Use them only for layout.
 | start-menu-run-highlighted.png | Start menu with a highlighted item, pressed Start button (exact 1x) |
 | desktop-icon-selected-taskbar-inactive.png | Selected desktop icon, inactive taskbar button (exact 1x) |
 | taskbar-button-active.png | Active (pressed, dithered) taskbar button (exact 1x) |
+| desktop-icons.png | Desktop icon column at rest (exact 1x) |
+| desktop-icon-selected.png | Selected + focused desktop icon (exact 1x) |
+| desktop-icon-focused.png | Focused but not selected desktop icon (exact 1x) |
+| tray.png | Taskbar right end: divider, tray icons, clock (exact 1x) |
 
 Measured so far:
 
@@ -33,3 +37,7 @@ Measured so far:
 - Taskbar buttons: up to 160px wide; 16x16 icon at (3,3); text cell at x=22 with capitals on rows 6-14. Active: pressed bevel, a white line on row 2, then a 2x2 checker; content moves down 1px only; bold text.
 - Accelerator underline: 1px, exactly the letter's cell wide, 2px below the baseline.
 - Verified pixel for pixel against the exact PNGs: the taskbar left end (Start button incl. logo, divider, grip), both task button states, both ends of the title bar, and the Start menu "Run..." (highlighted) and "Shut Down..." items.
+- Desktop icons: 75x75 grid from the screen's top-left; 32x32 icon at (21,2); label lines from y=39, 13px apart, each at floor((75 - width) / 2); wrap at 74px; at most 2 lines ("...") unless selected. The label box is the text plus 2px left/right and 1px above/below: navy when selected; dotted focus rectangle red on teal, yellow on navy. The selected icon gets a 50% navy dither.
+- Tray: etched divider, 2px gap, then a sunken box the full button height, ending 2px from the screen edge. 16x16 icons at (3,3), 1px apart. Clock text has 11px before it and 10px after (the box width follows the time string); capitals on row 7.
+- Font: "A" has no left gap; ":" is 1px wider; "(" and ")" sit 1px lower than in W95FA.
+- Also verified pixel for pixel: the desktop icon column in all three states, ten real labels, and the tray from the divider to the screen edge (icons excluded).

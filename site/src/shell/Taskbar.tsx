@@ -81,6 +81,7 @@ export function Taskbar() {
           })}
       </div>
 
+      <div className="taskbar-grip" />
       <div className="tray">
         <img src={asset("/sprites/tray-scheduler.png")} alt="" />
         <img src={asset("/sprites/tray-net.png")} alt="" />

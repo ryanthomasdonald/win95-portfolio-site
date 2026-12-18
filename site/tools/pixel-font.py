@@ -32,13 +32,28 @@ TARGET_PX = 11     # font-size at which one grid cell = 1 CSS px
 # 98.css conversion of MS Sans Serif). Measured from real Win95 captures
 # (Start button, taskbar, title bars, menus, Explorer and Start menu labels).
 # With this table applied, ~65 words from real Win95 screenshots match to the pixel.
-# Verified widths so far:
-#   regular: A-I K-P R-V, a-p r-y, 2 4 5 6 8 . : ( / space  ("." is 3px: Start menu "Run...")
+# Verified pixel for pixel against exact captures (reference/win95/*.png) so far:
+#   regular: A-I K-P R-V, a-p r-y, 2 4 5 6 8 . : ( ) / space
 #   bold:    C P S a e l n o r t space
 # Everything else is unverified; extend this table from more real screenshots.
+# Letters whose ink starts at the very left of their cell in real Win95 (no 1px
+# left gap), measured from desktop labels ("Microsoft Age"). Their cell is 1px
+# narrower (EXTRA_PX -1), so the gap on the right is kept.
+NO_LEFT_GAP = {
+    "regular": set("A"),
+    "bold": set(),
+}
+
+# Glyphs drawn at a different height in real Win95 (pixels; negative = lower).
+# Parentheses start level with the capitals and reach 2px below the baseline ("(C)" label).
+Y_SHIFT = {
+    "regular": {"(": -1, ")": -1},
+    "bold": {},
+}
+
 EXTRA_PX = {
-    "regular": set("MSDORN ."),
-    "bold": set("S"),
+    "regular": {**{c: 1 for c in "MSDORN .IEB:"}, "A": -1},
+    "bold": {"S": 1},
 }
 
 
@@ -68,11 +83,13 @@ def main(src: str, dst: str, bold: bool = False) -> None:
         if bold and new_adv:
             new_adv += GRID
         ch = chr(uni[name]) if name in uni else None
-        if ch and ch in EXTRA_PX["bold" if bold else "regular"]:
-            new_adv += GRID
+        if ch:
+            new_adv += GRID * EXTRA_PX["bold" if bold else "regular"].get(ch, 0)
         pen = T2CharStringPen(new_adv, glyphset)
         xs = []
-        ops = [(op, [(x + dx, y) for x, y in args]) for dx in passes for op, args in rec.value]
+        shift = -GRID if ch and ch in NO_LEFT_GAP["bold" if bold else "regular"] else 0
+        yshift = GRID * Y_SHIFT["bold" if bold else "regular"].get(ch, 0) if ch else 0
+        ops = [(op, [(x + dx + shift, y + yshift) for x, y in args]) for dx in passes for op, args in rec.value]
         for op, args in ops:
             pts = []
             for x, y in args:
