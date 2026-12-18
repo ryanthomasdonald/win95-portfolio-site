@@ -582,7 +582,8 @@ u.acc {
   align-items: stretch;
   gap: 2px;
   background: var(--face);
-  box-shadow: inset 0 1px var(--light), inset 0 2px var(--hilight);
+  /* Win95: one face-coloured row, then one white row, along the top edge */
+  box-shadow: inset 0 2px var(--hilight), inset 0 1px var(--face);
   z-index: 150000;
 }
 .start-button {
@@ -591,8 +592,8 @@ u.acc {
   height: 22px;
   display: flex;
   align-items: center;
-  gap: 2px;
-  padding: 0 0 0 3px;
+  gap: 3px;
+  padding: 0 0 0 4px;
   border: 0;
   background: var(--face);
   box-shadow: var(--button);
@@ -601,7 +602,7 @@ u.acc {
 }
 .start-button.pressed {
   box-shadow: var(--button-pressed);
-  padding: 1px 0 0 4px;
+  padding: 2px 0 0 5px;
 }
 .start-button.pressed span {
   outline: 1px dotted #000;
@@ -609,7 +610,7 @@ u.acc {
 }
 .start-button img {
   width: 16px;
-  height: 16px;
+  height: 14px;
 }
 .taskbar-grip {
   flex: none;

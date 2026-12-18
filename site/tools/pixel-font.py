@@ -73,8 +73,9 @@ def main(src: str, dst: str, bold: bool = False) -> None:
     font["head"].unitsPerEm = upm
     top.FontMatrix = [1.0 / upm, 0, 0, 1.0 / upm, 0, 0]
 
-    # Vertical metrics on whole pixels: 11px ascent + 2px descent = 13px line.
-    asc, desc = 11 * GRID, 2 * GRID
+    # Vertical metrics on whole pixels, matching MS Sans Serif 8pt: the baseline
+    # sits 10px below the top of a 13px line (10px ascent + 3px descent).
+    asc, desc = 10 * GRID, 3 * GRID
     hhea, os2 = font["hhea"], font["OS/2"]
     hhea.ascent, hhea.descent, hhea.lineGap = asc, -desc, 0
     os2.sTypoAscender, os2.sTypoDescender, os2.sTypoLineGap = asc, -desc, 0
