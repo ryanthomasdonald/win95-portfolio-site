@@ -189,10 +189,20 @@ button {
   flex-direction: column;
   padding: 4px;
   background: var(--face);
-  box-shadow: var(--raised);
 }
-.window.maximized {
-  box-shadow: none;
+/* The 4px frame (its bevel and the face inside it) is drawn on a layer over the window's
+   contents, so whatever overflows (a window sized smaller than its contents) never shows
+   through it. Clicks pass through to the resize handles beneath. */
+.window::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: var(--raised), inset 0 0 0 4px var(--face);
+}
+.window.maximized::after {
+  box-shadow: inset 0 0 0 4px var(--face);
 }
 
 /*
@@ -314,8 +324,10 @@ u.acc {
 }
 .window-body.white {
   background: var(--window);
-  box-shadow: var(--sunken);
-  padding: 2px;
+  /* the 2px sunken bevel as a real border (bevel-sunken.svg: --sunken's exact pixels), so
+     the contents scroll and clip inside it rather than drawing over it */
+  border: 2px solid transparent;
+  border-image: url("../assets/bevel-sunken.svg") 2;
 }
 .window-body.face {
   padding: 6px 4px 4px;
@@ -978,9 +990,11 @@ img.smooth {
 /* DOOM (apps/DoomGame.tsx): the engine draws into the canvas itself, scaling DOOM's
    picture by whole screen pixels, so the canvas just fills the window's body. */
 .doom-game {
-  margin-top: 2px;
   background: #000;
   overflow: hidden;
+  /* the same sunken bevel as a document window's, around the picture */
+  border: 2px solid transparent;
+  border-image: url("../assets/bevel-sunken.svg") 2;
 }
 .doom-stage {
   position: relative;

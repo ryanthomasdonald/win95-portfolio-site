@@ -10,7 +10,8 @@ import { TASKBAR_H, useWM } from "../shell/windowManager";
  *
  * The picture is DOOM's 320x200 shown at 4:3, so 320x240 Win95 pixels at 1x. The
  * window opens at the largest whole multiple of that which fits the desktop
- * (640x480 on a 1194x649 desktop), and isn't resizable: the engine then scales
+ * (640x480 on a 1194x649 desktop; the window 652x512 with its frame and sunken bevel),
+ * and isn't resizable: the engine then scales
  * by whole screen pixels whenever the screen allows (it measures the canvas in
  * device pixels, through the site's zoom).
  *
@@ -20,8 +21,9 @@ import { TASKBAR_H, useWM } from "../shell/windowManager";
  */
 
 const PICTURE = { w: 320, h: 240 };
-/** The window's frame around its body: 4px border each side; 18px title + 2px gap. */
-const FRAME = { w: 8, h: 28 };
+/** The window's frame around the picture: 4px border and the 2px sunken bevel each side;
+ *  18px title + 2px gap above. */
+const FRAME = { w: 12, h: 32 };
 
 /** The window's outer size for a desktop: the picture at the largest whole scale that fits. */
 export function doomWindowSize(desktop: { w: number; h: number }) {

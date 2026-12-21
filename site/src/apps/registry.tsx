@@ -194,7 +194,7 @@ export const APPS: Record<AppId, AppDef> = {
   doom: {
     title: "Doom",
     icon: asset("/icons/doom.png"),
-    size: { w: 648, h: 508 },
+    size: { w: 652, h: 512 },
     // the picture at the largest whole multiple of 320x240 that fits (see DoomGame.tsx)
     sizeFor: doomWindowSize,
     position: { x: DOOM_X, y: 0 },
