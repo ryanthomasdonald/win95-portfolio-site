@@ -4,7 +4,8 @@ import { useDisplay } from "../shell/display";
 import { useWM } from "../shell/windowManager";
 import type { AppId } from "./registry";
 
-// Double-clicking opens these windows; DOOM and Quake also open their readmes (as on the original site).
+// Double-clicking opens these windows; DOOM and Quake also open their readmes (as on the original site),
+// the readme first, so the game opens on top and active.
 const ITEMS: { name: string; icon: string; opens: AppId[] }[] = [
   { name: "IntroVerse", icon: asset("/icons/folder.png"), opens: ["verse"] },
   { name: "Mario Kart Chart", icon: asset("/icons/folder.png"), opens: ["kart"] },
@@ -12,7 +13,7 @@ const ITEMS: { name: string; icon: string; opens: AppId[] }[] = [
   { name: "Whereback Machine", icon: asset("/icons/folder.png"), opens: ["whereback"] },
   { name: "blackjack95", icon: asset("/icons/folder.png"), opens: ["bj95"] },
   { name: "LarryQuest", icon: asset("/icons/folder.png"), opens: ["larry"] },
-  { name: "DOOM.exe", icon: asset("/icons/doom.png"), opens: ["doom", "doomReadme"] },
+  { name: "DOOM.exe", icon: asset("/icons/doom.png"), opens: ["doomReadme", "doom"] },
   { name: "Quake.exe", icon: asset("/icons/quake.png"), opens: ["quake", "quakeReadme"] },
   { name: "Todo.txt", icon: asset("/icons/notepad.png"), opens: ["todo"] },
 ];

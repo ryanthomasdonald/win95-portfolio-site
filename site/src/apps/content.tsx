@@ -275,8 +275,20 @@ const QUICK_START = [
 export const DoomReadme = () => (
   <Readme
     sections={[
-      { heading: "CONTROLS:", lines: ["WASD - Movement", "E - Use/Open Door", "Mouse - Look/Fire (MB1)"] },
-      { heading: "QUICK START:", lines: [...QUICK_START, "7. Rip and tear..."] },
+      {
+        heading: "CONTROLS:",
+        lines: ["WASD - Movement", "E - Use/Open Door", "Mouse - Look/Fire (MB1)", "1-7 - Weapons", "TAB - Map"],
+      },
+      {
+        heading: "QUICK START:",
+        lines: [
+          "1. Click the game once and it will capture your mouse.",
+          "2. Press ESC at any time to regain control of the mouse (and for the game's menu).",
+          "3. Press CMD+F for fullscreen; again, or ESC, to return.",
+          "4. Navigate through the game menu using the arrow keys and Enter.",
+          "5. Rip and tear...",
+        ],
+      },
     ]}
   />
 );

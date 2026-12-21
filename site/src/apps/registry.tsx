@@ -16,7 +16,8 @@ import {
   Todo,
   Whereback,
 } from "./content";
-import { Doom, Quake } from "./DosGame";
+import { Doom, doomWindowSize } from "./DoomGame";
+import { Quake } from "./DosGame";
 import { MyStory } from "./MyStory";
 import { WebWork } from "./WebWork";
 
@@ -27,8 +28,12 @@ export interface AppDef {
   /** 16x16 icon for the title bar and taskbar (defaults to the cowboy) */
   titleIcon?: string;
   size: { w: number; h: number };
+  /** The size, worked out for the desktop when the window opens (instead of `size`). */
+  sizeFor?: (desktop: { w: number; h: number }) => { w: number; h: number };
   minSize?: { w: number; h: number };
   position?: { x: number; y: number };
+  /** The position, worked out for the desktop when the window opens (instead of `position`). */
+  positionFor?: (desktop: { w: number; h: number }) => { x: number; y: number };
   resizable?: boolean;
   /** Dialogs only have a close button */
   dialog?: boolean;
@@ -119,6 +124,9 @@ function project(title: string, component: ComponentType<{ winId: string }>, siz
 }
 
 /** A plain-text readme window (Notepad-style menus). */
+/** Where the Doom window opens (its readme goes to its right). */
+const DOOM_X = 75;
+
 function readme(title: string, component: ComponentType<{ winId: string }>, position: AppDef["position"], size: AppDef["size"]): AppDef {
   return {
     title,
@@ -186,12 +194,21 @@ export const APPS: Record<AppId, AppDef> = {
   doom: {
     title: "Doom",
     icon: asset("/icons/doom.png"),
-    size: { w: 484, h: 342 },
-    position: { x: 75, y: 0 },
-    minSize: { w: 225, h: 160 },
+    size: { w: 648, h: 508 },
+    // the picture at the largest whole multiple of 320x240 that fits (see DoomGame.tsx)
+    sizeFor: doomWindowSize,
+    position: { x: DOOM_X, y: 0 },
+    resizable: false,
     component: Doom,
   },
-  doomReadme: readme("Doom Readme", DoomReadme, { x: 575, y: 22 }, { w: 225, h: 340 }),
+  doomReadme: {
+    ...readme("Doom Readme", DoomReadme, { x: 575, y: 22 }, { w: 225, h: 340 }),
+    // beside the game's window when there's room
+    positionFor: (desktop) => ({
+      x: Math.min(DOOM_X + doomWindowSize(desktop).w + 8, Math.max(0, desktop.w - 225)),
+      y: 22,
+    }),
+  },
   quake: {
     title: "Quake",
     icon: asset("/icons/quake.png"),

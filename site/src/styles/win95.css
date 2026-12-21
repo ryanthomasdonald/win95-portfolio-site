@@ -974,3 +974,38 @@ img.smooth {
   color: var(--text);
   font-weight: 400;
 }
+
+/* DOOM (apps/DoomGame.tsx): the engine draws into the canvas itself, scaling DOOM's
+   picture by whole screen pixels, so the canvas just fills the window's body. */
+.doom-game {
+  margin-top: 2px;
+  background: #000;
+  overflow: hidden;
+}
+.doom-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+.doom-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  outline: none;
+}
+.doom-status {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  color: #c0c0c0;
+}
+/* Cmd+F: the game alone, filling the real screen. Undo the site's zoom (the screen is
+   magnified by --scale) so the stage is measured in real CSS pixels. */
+.doom-stage:fullscreen {
+  zoom: calc(1 / var(--scale));
+  width: 100vw;
+  height: 100vh;
+}

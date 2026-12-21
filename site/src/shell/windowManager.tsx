@@ -56,10 +56,12 @@ function reducer(state: WMState, action: WMAction): WMState {
       const step = 20;
       const maxW = action.desktop.w;
       const maxH = action.desktop.h - TASKBAR_H;
-      const w = Math.min(app.size.w, maxW);
-      const h = Math.min(app.size.h, maxH);
-      let x = app.position?.x ?? 96 + state.cascade * step;
-      let y = app.position?.y ?? 24 + state.cascade * step;
+      const size = app.sizeFor ? app.sizeFor(action.desktop) : app.size;
+      const pos = app.positionFor ? app.positionFor(action.desktop) : app.position;
+      const w = Math.min(size.w, maxW);
+      const h = Math.min(size.h, maxH);
+      let x = pos?.x ?? 96 + state.cascade * step;
+      let y = pos?.y ?? 24 + state.cascade * step;
       if (x + w > maxW) x = Math.max(0, maxW - w);
       if (y + h > maxH) y = Math.max(0, maxH - h);
       const win: WinState = {

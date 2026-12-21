@@ -126,11 +126,17 @@ Doom and Quake will be reworked using the ports you're developing, so games beco
       consider splitting engine and data files so updates don't re-download everything.
 - [ ] **Saves:** store save games and settings in IndexedDB, per game.
 - [ ] **Audio:** start audio only after a click (browser rule); one volume setting shared with the tray speaker icon.
-- [ ] Migrate DOOM to the new host (keeping js-dos as a fallback until your port is ready); add
-      Quake once its bundle or port is available.
-- [ ] Questions for later: Are your ports WebAssembly or JavaScript? Which renderers (canvas 2D,
-      WebGL)? Rough download sizes? Do they need threads (SharedArrayBuffer needs special server
-      headers, which affects Bluehost setup)?
+- [x] **DOOM on the raspberry-doom web build** (first pass, `site/src/apps/DoomGame.tsx`): js-dos
+      gone for DOOM. The package (engine, `doom1.wad`, TimGM6mb soundfont, `manifest.json`) sits in
+      `public/games/doom` for now, copied from raspberry-doom's `web-v1.0.0-mvp` branch. The window
+      opens at the largest whole multiple of 320x240 that fits the desktop (640x480 at 1194x649) and
+      isn't resizable; the engine scales by whole screen pixels (6 per DOOM pixel on a 2x screen at
+      1.5x). Click to capture the mouse, Esc to release; Cmd+F for the bare game full screen.
+      Minimizing pauses it, closing stops it. Still to do from the list above: a loading dialog
+      with progress, saves in IndexedDB, the package fetched from a release instead of committed.
+- [ ] Add Quake once its port is available (still js-dos until then).
+- [x] Questions for later, answered by DOOM's port: WebAssembly (Emscripten), WebGL2 (an 8-bit
+      texture and a palette shader), ~1 MB engine + 4 MB WAD + 6 MB soundfont, no threads.
 
 ## Phase 4: Content refresh
 
