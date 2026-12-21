@@ -17,7 +17,7 @@ import {
   Whereback,
 } from "./content";
 import { Doom, doomWindowSize } from "./DoomGame";
-import { Quake } from "./DosGame";
+import { Quake, quakeWindowSize } from "./QuakeGame";
 import { MyStory } from "./MyStory";
 import { WebWork } from "./WebWork";
 
@@ -126,6 +126,8 @@ function project(title: string, component: ComponentType<{ winId: string }>, siz
 /** A plain-text readme window (Notepad-style menus). */
 /** Where the Doom window opens (its readme goes to its right). */
 const DOOM_X = 75;
+/** Where the Quake window opens (its readme goes to its right). */
+const QUAKE_X = 75;
 
 function readme(title: string, component: ComponentType<{ winId: string }>, position: AppDef["position"], size: AppDef["size"]): AppDef {
   return {
@@ -212,12 +214,21 @@ export const APPS: Record<AppId, AppDef> = {
   quake: {
     title: "Quake",
     icon: asset("/icons/quake.png"),
-    size: { w: 404, h: 342 },
-    position: { x: 75, y: 0 },
-    minSize: { w: 225, h: 160 },
+    size: { w: 652, h: 512 },
+    // the picture at the largest whole multiple of 640x480 that fits (see QuakeGame.tsx)
+    sizeFor: quakeWindowSize,
+    position: { x: QUAKE_X, y: 0 },
+    resizable: false,
     component: Quake,
   },
-  quakeReadme: readme("Quake Readme", QuakeReadme, { x: 495, y: 15 }, { w: 225, h: 340 }),
+  quakeReadme: {
+    ...readme("Quake Readme", QuakeReadme, { x: 495, y: 15 }, { w: 225, h: 340 }),
+    // beside the game's window when there's room
+    positionFor: (desktop) => ({
+      x: Math.min(QUAKE_X + quakeWindowSize(desktop).w + 8, Math.max(0, desktop.w - 225)),
+      y: 15,
+    }),
+  },
   todo: readme("Todo", Todo, { x: 305, y: 25 }, { w: 225, h: 210 }),
   display: {
     title: "Display Properties",

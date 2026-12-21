@@ -1,0 +1,5 @@
+# Quake's game files (id Software's, copyrighted) never go in this public
+# repository: raspberry-quake's web/package.sh puts them here from your own
+# CD image. Committed: the engine (GPL), manifest.json and README.txt.
+id1/
+disc/

@@ -14,7 +14,7 @@ const ITEMS: { name: string; icon: string; opens: AppId[] }[] = [
   { name: "blackjack95", icon: asset("/icons/folder.png"), opens: ["bj95"] },
   { name: "LarryQuest", icon: asset("/icons/folder.png"), opens: ["larry"] },
   { name: "DOOM.exe", icon: asset("/icons/doom.png"), opens: ["doomReadme", "doom"] },
-  { name: "Quake.exe", icon: asset("/icons/quake.png"), opens: ["quake", "quakeReadme"] },
+  { name: "Quake.exe", icon: asset("/icons/quake.png"), opens: ["quakeReadme", "quake"] },
   { name: "Todo.txt", icon: asset("/icons/notepad.png"), opens: ["todo"] },
 ];
 

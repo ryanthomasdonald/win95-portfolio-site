@@ -1,0 +1,99 @@
+{
+  "name": "raspberry-quake (web)",
+  "version": "c090ebc",
+  "source": "https://github.com/ryanthomasdonald/raspberry-quake",
+  "module": "rquake.mjs",
+  "native": {
+    "width": 640,
+    "height": 480,
+    "aspect": "4:3"
+  },
+  "basedir": "/quake",
+  "args": [
+    "-basedir",
+    "/quake",
+    "-mode",
+    "5"
+  ],
+  "game": [
+    "id1/pak0.pak",
+    "id1/pak1.pak"
+  ],
+  "files": {
+    "rquake.mjs": {
+      "size": 81603,
+      "sha256": "74ef094174cb5b27cbb742e185349b52116a183ed3b62428b4ffd27c53c1f437"
+    },
+    "rquake.wasm": {
+      "size": 438871,
+      "sha256": "5a2e768fb8cc450dae5ec22ed9ac89b0f88a9e9e6c0641ed826180cc6e8a0257"
+    },
+    "id1/pak0.pak": {
+      "size": 18689235,
+      "sha256": "35a9c55e5e5a284a159ad2a62e0e8def23d829561fe2f54eb402dbc0a9a946af"
+    },
+    "id1/pak1.pak": {
+      "size": 34257856,
+      "sha256": "94e355836ec42bc464e4cbe794cfb7b5163c6efa1bcc575622bb36475bf1cf30"
+    },
+    "disc/QUAKE106.bin": {
+      "size": 653235072,
+      "sha256": "7d6aae8122381bedc23cfd871821a61b6fbc65a32b61c07c5a376f55c584b2d3"
+    }
+  },
+  "disc": {
+    "base": "disc/",
+    "tracks": {
+      "2": {
+        "file": "QUAKE106.bin",
+        "offset": 29505840,
+        "frames": 13609260
+      },
+      "3": {
+        "file": "QUAKE106.bin",
+        "offset": 83942880,
+        "frames": 6439188
+      },
+      "4": {
+        "file": "QUAKE106.bin",
+        "offset": 109699632,
+        "frames": 22061172
+      },
+      "5": {
+        "file": "QUAKE106.bin",
+        "offset": 197944320,
+        "frames": 16113552
+      },
+      "6": {
+        "file": "QUAKE106.bin",
+        "offset": 262398528,
+        "frames": 19606272
+      },
+      "7": {
+        "file": "QUAKE106.bin",
+        "offset": 340823616,
+        "frames": 22853796
+      },
+      "8": {
+        "file": "QUAKE106.bin",
+        "offset": 432238800,
+        "frames": 14814072
+      },
+      "9": {
+        "file": "QUAKE106.bin",
+        "offset": 491495088,
+        "frames": 17151372
+      },
+      "10": {
+        "file": "QUAKE106.bin",
+        "offset": 560100576,
+        "frames": 9373896
+      },
+      "11": {
+        "file": "QUAKE106.bin",
+        "offset": 597596160,
+        "frames": 13909728
+      }
+    }
+  }
+}

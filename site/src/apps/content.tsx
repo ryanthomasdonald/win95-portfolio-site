@@ -263,15 +263,6 @@ function Readme({ sections }: { sections: { heading: string; lines: string[] }[]
   );
 }
 
-const QUICK_START = [
-  "1. Click the bottom-most button on the game's menu bar to fullscreen the app (if desired).",
-  "2. Click the mouse pointer button and select the SECOND option. This enables mouse-focus and is required for the controls to work properly.",
-  "3. Click the left caret (the little tab) to hide the menu bar.",
-  "4. Click the main window one time and the app will capture your mouse.",
-  "5. Press ESC at anytime to exit fullscreen and regain control of the mouse.",
-  "6. Navigate through the game menu using the arrow keys and Enter.",
-];
-
 export const DoomReadme = () => (
   <Readme
     sections={[
@@ -296,8 +287,20 @@ export const DoomReadme = () => (
 export const QuakeReadme = () => (
   <Readme
     sections={[
-      { heading: "CONTROLS:", lines: ["WASD - Movement", "SPACE - Jump", "Mouse - Look/Fire (MB1)"] },
-      { heading: "QUICK START:", lines: [...QUICK_START, "7. Seek them Runes, boi!!!"] },
+      {
+        heading: "CONTROLS:",
+        lines: ["WASD - Movement", "SPACE - Jump/Swim up", "Mouse - Look/Fire (MB1)", "1-8 - Weapons", "TAB - Scores"],
+      },
+      {
+        heading: "QUICK START:",
+        lines: [
+          "1. Click the game once and it will capture your mouse.",
+          "2. Press ESC at any time to regain control of the mouse (and for the game's menu).",
+          "3. Press CMD+F for fullscreen; again, or ESC, to return.",
+          "4. Navigate through the game menu using the arrow keys and Enter.",
+          "5. Seek them Runes, boi!!!",
+        ],
+      },
     ]}
   />
 );
