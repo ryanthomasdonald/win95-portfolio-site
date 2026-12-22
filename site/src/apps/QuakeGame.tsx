@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "../asset";
 import { TASKBAR_H, useWM } from "../shell/windowManager";
+import { useGameFocus } from "./useGameFocus";
 
 /*
  * Quake, native: the raspberry-quake engine (WinQuake's software renderer) built
@@ -113,6 +114,7 @@ export function Quake({ winId }: { winId: string }) {
   const active = state.activeId === winId;
   const activeRef = useRef(active);
   activeRef.current = active;
+  useGameFocus(canvas, active && !minimized, status === null);
 
   // Load the engine and the game's files, then start it.
   useEffect(() => {
@@ -159,7 +161,6 @@ export function Quake({ winId }: { winId: string }) {
       if (cancelled) return;
       game.current = g;
       setStatus(null);
-      canvas.current.focus();
       g.callMain(manifest.args);
     })().catch((e: Error) => {
       if (!cancelled) setStatus(e.message || "Quake couldn't start.");
@@ -205,7 +206,7 @@ export function Quake({ winId }: { winId: string }) {
   return (
     <div className="window-body doom-game">
       <div ref={stage} className="doom-stage">
-        <canvas ref={canvas} className="doom-canvas" />
+        <canvas ref={canvas} className="doom-canvas" tabIndex={0} />
         {status && <p className="doom-status">{status}</p>}
       </div>
     </div>

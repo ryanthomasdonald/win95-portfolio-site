@@ -1,5 +1,6 @@
 import { asset } from "../asset";
 import { useState } from "react";
+import { DesktopIcon } from "../shell/DesktopIcon";
 import { useDisplay } from "../shell/display";
 import { useWM } from "../shell/windowManager";
 import type { AppId } from "./registry";
@@ -21,29 +22,30 @@ const ITEMS: { name: string; icon: string; opens: AppId[] }[] = [
 /** Explorer-style "Large Icons" view: icons sit on a 75px grid and reflow as the window is resized. */
 export function WebWork() {
   const [selected, setSelected] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
   const { dispatch } = useWM();
   const { info } = useDisplay();
   const open = (ids: AppId[]) =>
     ids.forEach((appId) => dispatch({ type: "open", appId, desktop: { w: info.desktopW, h: info.desktopH } }));
   return (
     <>
-      <div className="window-body white" onPointerDown={() => setSelected(null)}>
+      <div className="window-body white" onPointerDown={(e) => {
+          if (!(e.target as Element).closest(".desktop-icon")) setSelected(null);
+        }}>
         <div className="folder-view">
           {ITEMS.map((it) => (
-            <div
+            <DesktopIcon
               key={it.name}
-              className={`folder-item${selected === it.name ? " selected" : ""}`}
-              onPointerDown={(e) => {
-                e.stopPropagation();
+              icon={it.icon}
+              title={it.name}
+              selected={selected === it.name}
+              focused={focused === it.name}
+              onSelect={() => {
                 setSelected(it.name);
+                setFocused(it.name);
               }}
-              onDoubleClick={() => open(it.opens)}
-            >
-              <div className="icon-img" style={{ "--icon": `url(${it.icon})` } as React.CSSProperties}>
-                <img src={it.icon} alt="" />
-              </div>
-              <div className="label">{it.name}</div>
-            </div>
+              onOpen={() => open(it.opens)}
+            />
           ))}
         </div>
       </div>

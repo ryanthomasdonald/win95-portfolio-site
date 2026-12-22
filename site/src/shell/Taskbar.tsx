@@ -25,13 +25,20 @@ export function Taskbar() {
   // Labels use Windows' "&" notation for the underlined accelerator letter.
   const startItems: MenuEntry[] = [
     { label: "&Programs", icon: asset("/sprites/start-programs.png"), submenu: programs },
-    { label: "&Documents", icon: asset("/sprites/start-documents.png"), submenu: [{ label: "Resume.pdf", disabled: true }] },
+    { label: "&Documents", icon: asset("/sprites/start-documents.png"), submenu: [
+        {
+          label: "Resume.pdf",
+          icon: asset("/sprites/app-cowboy.png"),
+          action: () => window.open(asset("/files/ryan-thomas-donald-resume-2023.pdf"), "_blank", "noreferrer"),
+        },
+      ],
+    },
     {
       label: "&Settings",
       icon: asset("/sprites/start-settings.png"),
       submenu: [{ label: "Display Properties", icon: asset("/sprites/app-cowboy.png"), action: () => open("display") }],
     },
-    { label: "&Find", icon: asset("/sprites/start-find.png"), submenu: [] },
+    { label: "&Find", icon: asset("/sprites/start-find.png"), submenu: [{ label: "&Files or Folders...", disabled: true }] },
     { label: "&Help", icon: asset("/sprites/start-help.png") },
     { label: "&Run...", icon: asset("/sprites/start-run.png") },
     "sep",

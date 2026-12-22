@@ -61,17 +61,20 @@ const TAB_GAP = 8;
 const LABEL_RIGHT = 21;
 const SHORTCUT_RIGHT = 19;
 
-function useMenuLayout(items: MenuEntry[], enabled: boolean) {
+/** Menus with 16px icons (the Start menu's submenus) have their labels further right. */
+const ICON_LABEL_X = 26;
+
+function useMenuLayout(items: MenuEntry[], enabled: boolean, labelX: number) {
   const fontReady = useFontReady();
   return useMemo(() => {
     if (!enabled) return null;
     const entries = items.filter((i) => i !== "sep");
     const maxLabel = Math.max(0, ...entries.map((i) => measureText(stripAccel(i.label), i.bold)));
     const maxShortcut = Math.max(0, ...entries.map((i) => (i.shortcut ? measureText(i.shortcut) : 0)));
-    const tab = LABEL_X + maxLabel + TAB_GAP;
-    const content = Math.max(LABEL_X + maxLabel + LABEL_RIGHT, maxShortcut ? tab + maxShortcut + SHORTCUT_RIGHT : 0);
+    const tab = labelX + maxLabel + TAB_GAP;
+    const content = Math.max(labelX + maxLabel + LABEL_RIGHT, maxShortcut ? tab + maxShortcut + SHORTCUT_RIGHT : 0);
     return { tab, width: content + 6 };
-  }, [items, enabled, fontReady]);
+  }, [items, enabled, labelX, fontReady]);
 }
 
 /** Win95 popup menu: hover highlights, hovering an item with ▸ opens its submenu to the right. */
@@ -79,7 +82,7 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
   const ref = useRef<HTMLDivElement>(null);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const hasIcons = items.some((i) => i !== "sep" && i.icon);
-  const layout = useMenuLayout(items, !large && !hasIcons);
+  const layout = useMenuLayout(items, !large, hasIcons ? ICON_LABEL_X : LABEL_X);
 
   // Keep the latest onClose without re-attaching listeners on every render.
   const closeRef = useRef(onClose);
@@ -146,7 +149,7 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
                   root={false}
                   items={it.submenu}
                   onClose={() => onClose()}
-                  style={{ left: "100%", top: -3, marginLeft: -3 }}
+                  style={{ left: "100%", top: -3 }}
                 />
               )}
             </div>

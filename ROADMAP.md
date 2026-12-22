@@ -46,9 +46,10 @@ recreation**, verified against real Win95 screenshots. The new site lives in
 
 Case by case, window by window:
 
-- [ ] **Win95 scrollbars.** Several windows scroll, and they currently show the browser's own scrollbars.
-      Needs captures: a scrolled Notepad/Explorer window, the arrows pressed, the thumb dragged.
-- [ ] Re-fit each window's default size to its content (the pixel font wraps differently from the old 23px text).
+- [x] **Win95 scrollbars** (Chrome, Edge, Safari), from the Control Panel capture. Still to check against exact
+      captures: pressed arrows, disabled state.
+- [x] Each window's default size fits its content.
+- [ ] Start menu submenus (small-icon items): verify spacing against an exact capture of Programs open.
 - [ ] Sensible minimum sizes per window; decide which windows should be resizable.
 - [ ] HOWDY image: 300px gives uneven 1.5× pixels at 1× scale. Choose between 200/400px, or re-export.
 - [ ] Project windows are titled with project names (the old site titled them all "Web Work"). Confirm.
@@ -134,7 +135,14 @@ Doom and Quake will be reworked using the ports you're developing, so games beco
       1.5x). Click to capture the mouse, Esc to release; Cmd+F for the bare game full screen.
       Minimizing pauses it, closing stops it. Still to do from the list above: a loading dialog
       with progress, saves in IndexedDB, the package fetched from a release instead of committed.
-- [ ] Add Quake once its port is available (still js-dos until then).
+- [x] **Quake on the raspberry-quake web build** (`site/src/apps/QuakeGame.tsx`): settings and saves in
+      IndexedDB, loading progress, CD music streamed from the disc image. js-dos is gone entirely.
+- [ ] **Pre-game launcher** for both games, so nothing commercial is hosted:
+  - "Free version": the shareware / freely distributable data, hosted here (check Quake's shareware terms).
+  - "Bring your own data": the visitor's own files, read in their browser and never uploaded to the
+    server: WADs and soundfonts for DOOM, the registered CD's BIN/CUE for Quake.
+  - Until then the build strips `games/quake/id1` and `games/quake/disc` (`vite.config.ts`), so a build
+    from a machine that has them can't publish them.
 - [x] Questions for later, answered by DOOM's port: WebAssembly (Emscripten), WebGL2 (an 8-bit
       texture and a palette shader), ~1 MB engine + 4 MB WAD + 6 MB soundfont, no threads.
 

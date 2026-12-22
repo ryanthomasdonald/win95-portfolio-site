@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useDisplay } from "../shell/display";
-import { computeScale, SIZE_PRESETS } from "../shell/scale";
-import { useWM } from "../shell/windowManager";
+import { SIZE_PRESETS } from "../shell/scale";
+import { TASKBAR_H, useWM } from "../shell/windowManager";
 
 const TABS = ["Background", "Screen Saver", "Appearance", "Plus!", "Settings"] as const;
 type Tab = (typeof TABS)[number];
@@ -24,7 +24,7 @@ export function DisplayProperties({ winId }: { winId: string }) {
   const close = () => dispatch({ type: "close", id: winId });
 
   return (
-    <div className="window-body face" style={{ display: "flex", flexDirection: "column", padding: "8px 6px 6px" }}>
+    <div className="window-body face" style={{ display: "flex", flexDirection: "column", overflow: "hidden", padding: "8px 6px 6px" }}>
       <div className="tabs">
         {TABS.map((t) => (
           <button key={t} className={`tab${t === tab ? " selected" : ""}`} tabIndex={-1} onClick={() => setTab(t)}>
@@ -32,63 +32,61 @@ export function DisplayProperties({ winId }: { winId: string }) {
           </button>
         ))}
       </div>
-      <div className="tab-panel" style={{ flex: 1 }}>
+      <div className="tab-panel" style={{ flex: 1, minHeight: 0, overflowY: "auto" }}>
         {tab === "Settings" && (
           <>
-            <Monitor />
-            <fieldset className="groupbox">
-              <legend>Desktop area</legend>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span>Less</span>
-                <input
-                  className="trackbar"
-                  type="range"
-                  min={0}
-                  max={presets.length - 1}
-                  step={1}
-                  value={idx}
-                  onChange={(e) => setSettings({ ...settings, requested: presets[Number(e.target.value)] })}
-                />
-                <span>More</span>
-              </div>
-              <div style={{ textAlign: "center", marginTop: 4 }}>
-                {info.desktopW} by {info.desktopH} pixels
-              </div>
-            </fieldset>
-            <fieldset className="groupbox">
-              <legend>Pixel size</legend>
-              <table className="readout">
-                <tbody>
-                  <tr>
-                    <td>Requested size:</td>
-                    <td>{settings.requested}×</td>
-                  </tr>
-                  <tr>
-                    <td>Screen pixels per Win95 pixel:</td>
-                    <td>
-                      {round(info.devicePxPerPx)} {info.isCrisp ? "(sharp)" : "(blurry)"}
-                    </td>
-                  </tr>
-                  <tr>
-                    <td>Browser pixel ratio:</td>
-                    <td>{round(info.dpr)}</td>
-                  </tr>
-                </tbody>
-              </table>
-              <label className="checkbox" style={{ marginTop: 6 }}>
-                <input
-                  type="checkbox"
-                  checked={settings.crisp}
-                  onChange={(e) => setSettings({ ...settings, crisp: e.target.checked })}
-                />
-                Snap to whole screen pixels
-              </label>
-              {!settings.crisp && (
-                <div style={{ marginTop: 4, color: "#808080" }}>
-                  Snapped, this would be {round(computeScale({ ...settings, crisp: true }, info.dpr).scale)}×
+            {/* On a very small desktop the picture makes way, so the slider is always in reach. */}
+            {info.desktopH - TASKBAR_H >= 340 && <Monitor />}
+            <div style={{ display: "flex", gap: 8 }}>
+              <fieldset className="groupbox">
+                <legend>Pixel size</legend>
+                <table className="readout">
+                  <tbody>
+                    <tr>
+                      <td>Requested size:</td>
+                      <td>{settings.requested}x</td>
+                    </tr>
+                    <tr>
+                      <td>Screen pixels:</td>
+                      <td>
+                        {round(info.devicePxPerPx)} {info.isCrisp ? "(sharp)" : "(blurry)"}
+                      </td>
+                    </tr>
+                    <tr>
+                      <td>Browser pixel ratio:</td>
+                      <td>{round(info.dpr)}</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <label className="checkbox" style={{ marginTop: 4 }}>
+                  <input
+                    type="checkbox"
+                    checked={settings.crisp}
+                    onChange={(e) => setSettings({ ...settings, crisp: e.target.checked })}
+                  />
+                  Snap to whole screen pixels
+                </label>
+              </fieldset>
+              <fieldset className="groupbox" style={{ flex: 1 }}>
+                <legend>Desktop area</legend>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 8 }}>
+                  <span>Less</span>
+                  <input
+                    className="trackbar"
+                    type="range"
+                    min={0}
+                    max={presets.length - 1}
+                    step={1}
+                    value={idx}
+                    onChange={(e) => setSettings({ ...settings, requested: presets[Number(e.target.value)] })}
+                  />
+                  <span>More</span>
                 </div>
-              )}
-            </fieldset>
+                <div style={{ textAlign: "center", marginTop: 8 }}>
+                  {info.desktopW} by {info.desktopH} pixels
+                </div>
+              </fieldset>
+            </div>
           </>
         )}
         {tab === "Plus!" && (
@@ -104,9 +102,9 @@ export function DisplayProperties({ winId }: { winId: string }) {
             </label>
           </fieldset>
         )}
-        {tab !== "Settings" && tab !== "Plus!" && <p style={{ margin: 0 }}>Not part of the prototype yet.</p>}
+        {tab !== "Settings" && tab !== "Plus!" && <p style={{ margin: 0 }}>Nothing to change here yet.</p>}
       </div>
-      <div style={{ display: "flex", justifyContent: "flex-end", gap: 6, marginTop: 8 }}>
+      <div style={{ display: "flex", justifyContent: "flex-end", flex: "none", gap: 6, marginTop: 8 }}>
         <button className="btn default" onClick={close}>
           <span>OK</span>
         </button>

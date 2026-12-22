@@ -123,12 +123,12 @@ function project(title: string, component: ComponentType<{ winId: string }>, siz
   };
 }
 
-/** A plain-text readme window (Notepad-style menus). */
 /** Where the Doom window opens (its readme goes to its right). */
 const DOOM_X = 75;
 /** Where the Quake window opens (its readme goes to its right). */
 const QUAKE_X = 75;
 
+/** A plain-text readme window (Notepad-style menus). */
 function readme(title: string, component: ComponentType<{ winId: string }>, position: AppDef["position"], size: AppDef["size"]): AppDef {
   return {
     title,
@@ -142,11 +142,12 @@ function readme(title: string, component: ComponentType<{ winId: string }>, posi
 }
 
 export const APPS: Record<AppId, AppDef> = {
-  // Sizes and positions are the original site's, halved (it was drawn at ~2x Win95 size).
+  // Sizes and positions are the original site's, halved (it was drawn at ~2x Win95 size),
+  // with heights grown where needed so the whole text shows.
   story: {
     title: "My Story",
     icon: asset("/icons/my-story.png"),
-    size: { w: 460, h: 355 },
+    size: { w: 460, h: 370 },
     position: { x: 80, y: 12 },
     minSize: { w: 240, h: 160 },
     menus: (w) => DOC_MENU(w, "My Story"),
@@ -164,7 +165,7 @@ export const APPS: Record<AppId, AppDef> = {
   tech: {
     title: "My Tech",
     icon: asset("/icons/my-tech.png"),
-    size: { w: 390, h: 331 },
+    size: { w: 390, h: 359 },
     position: { x: 105, y: 70 },
     minSize: { w: 200, h: 140 },
     menus: (w) => DOC_MENU(w, "My Tech"),
@@ -187,12 +188,12 @@ export const APPS: Record<AppId, AppDef> = {
     menus: (w) => DOC_MENU(w, "Let's Chat!"),
     component: LetsChat,
   },
-  verse: project("IntroVerse", IntroVerse, { w: 465, h: 370 }, { x: 130, y: 0 }),
-  kart: project("Mario Kart Chart", MarioKartChart, { w: 400, h: 402 }, { x: 130, y: 0 }),
-  birdb: project("birDB", BirDB, { w: 400, h: 397 }, { x: 130, y: 0 }),
-  whereback: project("Whereback Machine", Whereback, { w: 395, h: 317 }, { x: 146, y: 25 }),
-  bj95: project("blackjack95", Blackjack95, { w: 400, h: 290 }, { x: 150, y: 40 }),
-  larry: project("LarryQuest", LarryQuest, { w: 400, h: 317 }, { x: 150, y: 40 }),
+  verse: project("IntroVerse", IntroVerse, { w: 465, h: 386 }, { x: 130, y: 0 }),
+  kart: project("Mario Kart Chart", MarioKartChart, { w: 400, h: 420 }, { x: 130, y: 0 }),
+  birdb: project("birDB", BirDB, { w: 400, h: 410 }, { x: 130, y: 0 }),
+  whereback: project("Whereback Machine", Whereback, { w: 395, h: 318 }, { x: 146, y: 25 }),
+  bj95: project("blackjack95", Blackjack95, { w: 400, h: 315 }, { x: 150, y: 40 }),
+  larry: project("LarryQuest", LarryQuest, { w: 400, h: 332 }, { x: 150, y: 40 }),
   doom: {
     title: "Doom",
     icon: asset("/icons/doom.png"),
@@ -229,11 +230,11 @@ export const APPS: Record<AppId, AppDef> = {
       y: 15,
     }),
   },
-  todo: readme("Todo", Todo, { x: 305, y: 25 }, { w: 225, h: 210 }),
+  todo: readme("Todo", Todo, { x: 305, y: 25 }, { w: 225, h: 229 }),
   display: {
     title: "Display Properties",
     icon: asset("/icons/my-tech.png"),
-    size: { w: 404, h: 372 },
+    size: { w: 404, h: 340 },
     resizable: false,
     dialog: true,
     component: DisplayProperties,

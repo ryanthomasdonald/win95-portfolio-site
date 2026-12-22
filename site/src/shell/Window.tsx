@@ -1,5 +1,5 @@
 import { asset } from "../asset";
-import { useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from "react";
 import { APPS } from "../apps/registry";
 import { useDisplay } from "./display";
 import { MenuBar } from "./MenuBar";
@@ -26,13 +26,33 @@ export function Window({ win }: { win: WinState }) {
   const deskH = info.desktopH - TASKBAR_H;
 
   // Maximized windows push their 4px frame just off-screen, as Win95 does.
-  const rect: Rect = win.maximized ? { x: -4, y: -4, w: deskW + 8, h: deskH + 8 } : win;
+  // The desktop shrinks when the scale goes up: windows are drawn no bigger than it, with
+  // their title bars in reach (and games at the size that suits it), without forgetting
+  // the size they had.
+  const size = app.sizeFor ? app.sizeFor({ w: info.desktopW, h: info.desktopH }) : win;
+  const rect: Rect = win.maximized
+    ? { x: -4, y: -4, w: deskW + 8, h: deskH + 8 }
+    : {
+        x: Math.min(win.x, deskW - KEEP_VISIBLE),
+        y: Math.max(0, Math.min(win.y, deskH - 18)),
+        w: Math.min(size.w, deskW),
+        h: Math.min(size.h, deskH),
+      };
+
+  // A dialog comes back fully on screen, so its buttons can always be reached.
+  useEffect(() => {
+    if (!app.dialog) return;
+    const x = Math.max(0, Math.min(win.x, deskW - rect.w));
+    const y = Math.max(0, Math.min(win.y, deskH - rect.h));
+    if (x !== win.x || y !== win.y) dispatch({ type: "setRect", id: win.id, rect: { x, y, w: win.w, h: win.h } });
+    // Only when the desktop changes size: a dialog can still be dragged partly off it.
+  }, [deskW, deskH]);
 
   const begin = (e: RPointerEvent, edge: Edge | "move") => {
     if (e.button !== 0 || win.maximized) return;
     e.preventDefault();
     (e.currentTarget as Element).setPointerCapture(e.pointerId);
-    const start = { x: win.x, y: win.y, w: win.w, h: win.h };
+    const start = rect;
     drag.current = { sx: e.clientX, sy: e.clientY, start, edge, last: start };
     if (!settings.fullDrag) {
       setOutlineOn(true);

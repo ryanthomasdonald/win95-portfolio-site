@@ -2,7 +2,8 @@ import { useMemo } from "react";
 import { useFontReady, wrapLabel } from "./textLayout";
 
 /*
- * Desktop icon, measured from real Win95 (reference/win95/explorer.png and
+ * Desktop icon, also used in folder windows (Explorer's large-icon view is the same
+ * 75x75 grid: reference/win95/explorer.png). Measured from real Win95 (reference/win95/explorer.png and
  * desktop-icon-selected-taskbar-inactive.png):
  * - icons sit on a 75x75 grid starting at the screen's top-left
  * - the 32x32 icon is at (21, 2) in its cell
@@ -20,8 +21,9 @@ const LINE_H = 13;
 const WRAP = 74;
 
 interface Props {
-  col: number;
-  row: number;
+  /** Grid cell on the desktop; left out in a folder, where the icons flow. */
+  col?: number;
+  row?: number;
   icon: string;
   title: string;
   selected: boolean;
@@ -40,7 +42,7 @@ export function DesktopIcon({ col, row, icon, title, selected, focused, onSelect
   return (
     <div
       className={`desktop-icon${selected ? " selected" : ""}${focused ? " focused" : ""}`}
-      style={{ left: col * CELL, top: row * CELL }}
+      style={col === undefined || row === undefined ? { position: "relative" } : { left: col * CELL, top: row * CELL }}
       tabIndex={0}
       onPointerDown={onSelect}
       onDoubleClick={onOpen}

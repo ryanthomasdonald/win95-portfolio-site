@@ -158,8 +158,7 @@ button {
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 /* Selected icon: Win95 overlays a 50% dither of the selection colour */
-.desktop-icon .icon-img::after,
-.folder-item .icon-img::after {
+.desktop-icon .icon-img::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -168,18 +167,9 @@ button {
   mask: var(--icon) center no-repeat;
   opacity: 0;
 }
-.desktop-icon.selected .icon-img::after,
-.folder-item.selected .icon-img::after {
+.desktop-icon.selected .icon-img::after {
   opacity: 1;
 }
-.folder-item .label {
-  padding: 0 1px 1px;
-  max-width: 75px;
-  text-align: center;
-  color: var(--hilight);
-  word-wrap: break-word;
-}
-
 /* ---------- Windows ---------- */
 
 /* Win95 sizing frame: 2px bevel + 2px face = 4px on every side */
@@ -274,11 +264,16 @@ button {
   left: 4px;
   top: 3px;
 }
-.caption-btn:active {
+.caption-btn:not(:disabled):active {
   box-shadow: var(--button-pressed);
 }
-.caption-btn:active svg {
+.caption-btn:not(:disabled):active svg {
   transform: translate(1px, 1px);
+}
+/* A window that can't be resized: Maximize greyed out, embossed */
+.caption-btn:disabled svg {
+  color: var(--shadow);
+  filter: drop-shadow(1px 1px 0 var(--hilight));
 }
 .caption-btn.close {
   margin-left: 2px;
@@ -481,6 +476,10 @@ u.acc {
   margin: 0;
   background: transparent;
 }
+.trackbar:focus-visible {
+  outline: 1px dotted var(--text);
+  outline-offset: 1px;
+}
 .trackbar::-webkit-slider-runnable-track {
   height: 4px;
   box-shadow: var(--sunken);
@@ -610,9 +609,16 @@ u.acc {
   width: 16px;
   height: 16px;
 }
-.popup-menu.with-icons .mi {
-  padding-left: 26px;
+/* With 16px icons: 20px items (not yet measured from a real capture) */
+.popup-menu.with-icons > div > .mi {
   height: 20px;
+  padding: 4px 0 0 26px;
+}
+.popup-menu.with-icons > div > .mi > .small-icon {
+  top: 2px;
+}
+.popup-menu.with-icons > div > .mi > .arrow {
+  top: 6px;
 }
 
 /*
@@ -637,22 +643,22 @@ u.acc {
 .start-items {
   padding-bottom: 1px;
 }
-.start-items .mi {
+.start-items > .mi {
   height: 36px;
   align-items: flex-start;
   padding: 13px 22px 0 39px;
 }
-.start-items .mi .large-icon {
+.start-items > .mi > .large-icon {
   position: absolute;
   left: 9px;
   top: 6px;
   width: 24px;
   height: 24px;
 }
-.start-items .sep {
+.start-items > .sep {
   margin: 3px 1px;
 }
-.start-items .mi .arrow {
+.start-items > .mi > .arrow {
   right: 4px;
   top: 14px;
 }
@@ -831,31 +837,15 @@ u.acc {
 .folder-view {
   display: grid;
   grid-template-columns: repeat(auto-fill, 75px);
-  grid-auto-rows: 70px;
+  grid-auto-rows: 75px;
   justify-content: start;
-  padding: 6px 0 0 2px;
-  min-height: 100%;
 }
-.folder-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  outline: none;
-}
-.folder-item .icon-img {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  display: grid;
-  place-items: center;
-  margin-bottom: 4px;
-}
-.folder-item .label {
+.folder-view .desktop-icon:not(.selected) .label-line {
   color: var(--text);
 }
-.folder-item.selected .label {
-  background: var(--select);
-  color: var(--select-text);
+/* On white, the focus rectangle's dots are black */
+.folder-view .desktop-icon.focused:not(.selected) .label-box {
+  background-image: repeating-conic-gradient(#000 0 25%, transparent 0 50%);
 }
 
 .status-bar {
@@ -935,6 +925,11 @@ u.acc {
 .doc > p:first-child {
   margin-top: 17px;
 }
+/* Images shrink with a narrow window rather than making it scroll sideways */
+.doc img {
+  max-width: 100%;
+  height: auto;
+}
 .doc .howdy,
 .doc .banner {
   display: block;
@@ -966,18 +961,6 @@ img.smooth {
   margin: 0;
   padding-left: 16px;
   list-style: none;
-}
-.dos-game {
-  background: #000;
-  overflow: hidden;
-}
-.dos-root {
-  width: 100%;
-  height: 100%;
-}
-.dos-error {
-  margin: 16px;
-  color: #fff;
 }
 .doc a {
   color: #0000ff;
@@ -1022,4 +1005,45 @@ img.smooth {
   zoom: calc(1 / var(--scale));
   width: 100vw;
   height: 100vh;
+}
+
+/* ---------- Scrollbars (Chrome, Edge, Safari; Firefox keeps its own) ----------
+   Measured from reference/win95/control-panel-active-*: 16px wide; arrows and thumb with
+   the window bevel; a dithered track. */
+.screen ::-webkit-scrollbar {
+  width: 16px;
+  height: 16px;
+}
+.screen ::-webkit-scrollbar-track {
+  background: var(--checker);
+}
+.screen ::-webkit-scrollbar-thumb {
+  background: var(--face);
+  box-shadow: var(--raised);
+}
+.screen ::-webkit-scrollbar-corner {
+  background: var(--face);
+}
+.screen ::-webkit-scrollbar-button:single-button {
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--face) var(--arrow) 0 0 / 16px 16px no-repeat;
+  box-shadow: var(--raised);
+}
+.screen ::-webkit-scrollbar-button:single-button:active {
+  background-position: 1px 1px;
+  box-shadow: inset 0 0 0 1px var(--shadow);
+}
+.screen ::-webkit-scrollbar-button:single-button:vertical:decrement {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M7 6h1v1h1v1h1v1h1v1H4V9h1V8h1V7h1z'/%3E%3C/svg%3E");
+}
+.screen ::-webkit-scrollbar-button:single-button:vertical:increment {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M4 6h7v1h-1v1H9v1H8v1H7V9H6V8H5V7H4z'/%3E%3C/svg%3E");
+}
+.screen ::-webkit-scrollbar-button:single-button:horizontal:decrement {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M9 4v7H8v-1H7V9H6V8H5V7h1V6h1V5h1V4z'/%3E%3C/svg%3E");
+}
+.screen ::-webkit-scrollbar-button:single-button:horizontal:increment {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M6 4h1v1h1v1h1v1h1v1H9v1H8v1H7v1H6z'/%3E%3C/svg%3E");
 }

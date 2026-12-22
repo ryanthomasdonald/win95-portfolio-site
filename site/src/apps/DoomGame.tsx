@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { asset } from "../asset";
 import { TASKBAR_H, useWM } from "../shell/windowManager";
+import { useGameFocus } from "./useGameFocus";
 
 /*
  * DOOM, native: the raspberry-doom engine built for the browser (WebAssembly),
@@ -78,6 +79,7 @@ export function Doom({ winId }: { winId: string }) {
   const active = state.activeId === winId;
   const activeRef = useRef(active);
   activeRef.current = active;
+  useGameFocus(canvas, active && !minimized, status === null);
 
   // Load the engine and the game's files, then start it.
   useEffect(() => {
@@ -107,7 +109,6 @@ export function Doom({ winId }: { winId: string }) {
       }
       game.current = g;
       setStatus(null);
-      canvas.current.focus();
       g.callMain(["-iwad", "/" + manifest.iwad]);
     })().catch((e: Error) => {
       if (!cancelled) setStatus(e.message || "DOOM couldn't start.");
@@ -152,7 +153,7 @@ export function Doom({ winId }: { winId: string }) {
   return (
     <div className="window-body doom-game">
       <div ref={stage} className="doom-stage">
-        <canvas ref={canvas} className="doom-canvas" />
+        <canvas ref={canvas} className="doom-canvas" tabIndex={0} />
         {status && <p className="doom-status">{status}</p>}
       </div>
     </div>
