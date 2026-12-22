@@ -14,8 +14,8 @@ Every push to any branch is still type-checked and built.
 
 1. **Bluehost: SSH.** Websites > Manage Site > **Files & Access** > SSH > **Manage**
    ([Bluehost's guide](https://www.bluehost.com/help/article/am-ssh-access)). Under "Connect over SSH", turn
-   on **Shell Access**; note the user name and IP address shown there. The port is 2222 on shared hosting
-   according to one Bluehost guide and 22 according to others: step 4 settles it.
+   on **Shell Access**; note the user name and IP address shown there. The port is
+   2222 (confirmed on this account; some Bluehost guides say 22).
 2. **A key just for deploys**, made on your computer. It can't have a passphrase, since nobody is
    there to type it:
 
@@ -23,9 +23,8 @@ Every push to any branch is still type-checked and built.
    ssh-keygen -t ed25519 -N "" -C "github deploy" -f ~/.ssh/win95_deploy
    ```
 
-   If Bluehost refuses it, use `-t rsa -b 4096` in place of `-t ed25519`.
-3. **Give Bluehost the public half:** on the same SSH page, Manage SSH Keys > **Add SSH Key**, and paste the
-   contents of `~/.ssh/win95_deploy.pub`. (In cPanel instead: Security > SSH Access > Manage SSH Keys >
+3. **Give Bluehost the public half:** on the same SSH page, Manage SSH Keys > **Add SSH Key**, name it
+   `github_deploy` (hyphens aren't allowed) and paste the contents of `~/.ssh/win95_deploy.pub`. (In cPanel instead: Security > SSH Access > Manage SSH Keys >
    Import Key, then **Authorize** it.)
 4. **Try it.** This should print the account's home folder, then rsync's version, which the deploy needs:
 
@@ -33,7 +32,7 @@ Every push to any branch is still type-checked and built.
    ssh -i ~/.ssh/win95_deploy -p 2222 USER@IP 'pwd; rsync --version | head -1'
    ```
 
-5. **The server's identity**, so GitHub only ever talks to that same server (use the port that worked in step 4):
+5. **The server's identity**, so GitHub only ever talks to that same server:
 
    ```bash
    ssh-keyscan -p 2222 IP
@@ -48,7 +47,7 @@ Every push to any branch is still type-checked and built.
    | --- | --- |
    | `SSH_HOST` | the IP address (or host name), exactly as used in step 5 |
    | `SSH_USER` | the account's user name |
-   | `SSH_PORT` | only if it isn't 22 |
+   | `SSH_PORT` | `2222` |
    | `SSH_KNOWN_HOSTS` | everything step 5 printed |
    | `SSH_PRIVATE_KEY` | the whole of `~/.ssh/win95_deploy` (the file without `.pub`) |
    | `TEST_PATH` | the test subdomain's folder, e.g. `public_html/test` |
