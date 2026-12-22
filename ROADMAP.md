@@ -125,7 +125,7 @@ Doom and Quake will be reworked using the ports you're developing, so games beco
 - [ ] **Loading UI:** a Win95-style progress dialog ("Copying files...") with real download progress.
 - [ ] **Asset delivery:** big bundles via Git LFS in the repo; served with long cache lifetimes;
       consider splitting engine and data files so updates don't re-download everything.
-- [ ] **Saves:** store save games and settings in IndexedDB, per game.
+- [x] **Saves:** store save games and settings in IndexedDB, per game (DOOM and Quake).
 - [ ] **Audio:** start audio only after a click (browser rule); one volume setting shared with the tray speaker icon.
 - [x] **DOOM on the raspberry-doom web build** (first pass, `site/src/apps/DoomGame.tsx`): js-dos
       gone for DOOM. The package (engine, `doom1.wad`, TimGM6mb soundfont, `manifest.json`) sits in
@@ -134,7 +134,7 @@ Doom and Quake will be reworked using the ports you're developing, so games beco
       isn't resizable; the engine scales by whole screen pixels (6 per DOOM pixel on a 2x screen at
       1.5x). Click to capture the mouse, Esc to release; Cmd+F for the bare game full screen.
       Minimizing pauses it, closing stops it. Still to do from the list above: a loading dialog
-      with progress, saves in IndexedDB, the package fetched from a release instead of committed.
+      with progress, the package fetched from a release instead of committed.
 - [x] **Quake on the raspberry-quake web build** (`site/src/apps/QuakeGame.tsx`): settings and saves in
       IndexedDB, loading progress, CD music streamed from the disc image. js-dos is gone entirely.
 - [ ] **Quit Game in DOOM closes its window:** the site is ready (`rdoomQuit` in `DoomGame.tsx`); needs a

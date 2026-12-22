@@ -19,7 +19,7 @@ import { useGameFocus } from "./useGameFocus";
  * Click the game to capture the mouse (Esc lets it go). Cmd+F shows the game alone,
  * full screen, without the Win95 frame; again (or Esc) returns. Minimizing the
  * window pauses the game and its sound; closing it (or Quit Game in DOOM's menu) stops
- * the engine entirely.
+ * the engine entirely. Saved games and settings are kept in the browser (IndexedDB).
  */
 
 const PICTURE = { w: 320, h: 240 };
@@ -47,7 +47,11 @@ interface RdoomModule {
     writeFile(path: string, data: Uint8Array): void;
     mkdirTree(path: string): void;
   };
+  /** Set in preRun: the engine's environment variables. */
+  ENV: Record<string, string>;
   callMain(args: string[]): void;
+  /** Its settings and saved games, from the browser (IndexedDB), put back in its file system. */
+  rdoomRestore(): Promise<number>;
   _rdoom_web_stop(): void;
   _rdoom_web_pause(paused: number): void;
 }
@@ -56,7 +60,9 @@ type CreateRdoom = (options: {
   canvas: HTMLCanvasElement;
   print?: (text: string) => void;
   printErr?: (text: string) => void;
+  preRun?: ((m: RdoomModule) => void)[];
   rdoomQuit?: () => void;
+  rdoomError?: (message: string) => void;
 }) => Promise<RdoomModule>;
 
 const BASE = "/games/doom/";
@@ -98,9 +104,14 @@ export function Doom({ winId }: { winId: string }) {
         canvas: canvas.current,
         print: () => {},
         printErr: (t) => console.debug(`doom: ${t}`),
+        // where it keeps settings, and saved games (a folder per game, as on the Pi): the
+        // engine copies both to the browser's storage as it writes them. Don't change these:
+        // what visitors have saved is stored under them.
+        preRun: [(m) => Object.assign(m.ENV, { HOME: "/home/web_user", RDOOM_SAVEDIR: "/saves" })],
         // Quit Game in DOOM's own menu: the window closes, once the engine has finished
         // its exit (closing it also stops the engine).
         rdoomQuit: () => setTimeout(() => dispatch({ type: "close", id: winId })),
+        rdoomError: (m) => setStatus(`DOOM stopped: ${m}`),
       });
       if (cancelled) {
         g._rdoom_web_stop();
@@ -112,6 +123,8 @@ export function Doom({ winId }: { winId: string }) {
         g.FS.mkdirTree("/boot/SoundFonts");
         g.FS.writeFile("/boot/SoundFonts/" + manifest.soundfont, sf);
       }
+      await g.rdoomRestore(); // its settings and saved games, from the browser
+      if (cancelled) return;
       game.current = g;
       setStatus(null);
       g.callMain(["-iwad", "/" + manifest.iwad]);
