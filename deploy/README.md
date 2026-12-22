@@ -12,35 +12,41 @@ Every push to any branch is still type-checked and built.
 
 ## Setting up the test site
 
-1. **Bluehost: SSH.** Turn on SSH access for the account and note the host name, the user name and
-   the port (usually 22).
-2. **Bluehost: the subdomain.** Create `test.ryanthomasdonald.com`, note the folder it uses, and make
-   sure its SSL certificate is active (the site only works over https).
-3. **A key just for deploys**, made on your computer. It can't have a passphrase, since nobody is
+1. **Bluehost: SSH.** Websites > Manage Site > **Files & Access** > SSH > **Manage**
+   ([Bluehost's guide](https://www.bluehost.com/help/article/am-ssh-access)). Under "Connect over SSH", turn
+   on **Shell Access**; note the user name and IP address shown there. The port is 2222 on shared hosting
+   according to one Bluehost guide and 22 according to others: step 4 settles it.
+2. **A key just for deploys**, made on your computer. It can't have a passphrase, since nobody is
    there to type it:
 
    ```bash
    ssh-keygen -t ed25519 -N "" -C "github deploy" -f ~/.ssh/win95_deploy
    ```
 
-   Add the contents of `~/.ssh/win95_deploy.pub` to the account's authorized SSH keys at Bluehost.
-4. **Try it**, and accept the server's fingerprint after comparing it with Bluehost's, if they show one:
+   If Bluehost refuses it, use `-t rsa -b 4096` in place of `-t ed25519`.
+3. **Give Bluehost the public half:** on the same SSH page, Manage SSH Keys > **Add SSH Key**, and paste the
+   contents of `~/.ssh/win95_deploy.pub`. (In cPanel instead: Security > SSH Access > Manage SSH Keys >
+   Import Key, then **Authorize** it.)
+4. **Try it.** This should print the account's home folder, then rsync's version, which the deploy needs:
 
    ```bash
-   ssh -i ~/.ssh/win95_deploy USER@HOST
+   ssh -i ~/.ssh/win95_deploy -p 2222 USER@IP 'pwd; rsync --version | head -1'
    ```
 
-5. **The server's identity**, so GitHub only ever talks to that same server (add `-p PORT` if it isn't 22):
+5. **The server's identity**, so GitHub only ever talks to that same server (use the port that worked in step 4):
 
    ```bash
-   ssh-keyscan HOST
+   ssh-keyscan -p 2222 IP
    ```
 
-6. **GitHub > Settings > Secrets and variables > Actions > Secrets.** Never put these in the repo or a chat:
+6. **The test subdomain.** cPanel > Domains > **Create a New Domain**: `test.ryanthomasdonald.com`, with "Share
+   document root" **unticked** ([Bluehost's guide](https://www.bluehost.com/help/article/subdomains)). Note its
+   folder, and check that https://test.ryanthomasdonald.com opens without a certificate warning.
+7. **GitHub > Settings > Secrets and variables > Actions > Secrets.** Never put these in the repo or a chat:
 
    | Secret | Value |
    | --- | --- |
-   | `SSH_HOST` | the host name, exactly as used in step 5 |
+   | `SSH_HOST` | the IP address (or host name), exactly as used in step 5 |
    | `SSH_USER` | the account's user name |
    | `SSH_PORT` | only if it isn't 22 |
    | `SSH_KNOWN_HOSTS` | everything step 5 printed |
@@ -48,7 +54,7 @@ Every push to any branch is still type-checked and built.
    | `TEST_PATH` | the test subdomain's folder, e.g. `public_html/test` |
    | `TEST_PASSWORD` | a password you choose for the test site; the user name is `preview` |
 
-7. **The Variables tab** next to it: `DEPLOY_TEST` = `on`. To show a branch on the test site before it is
+8. **The Variables tab** next to it: `DEPLOY_TEST` = `on`. To show a branch on the test site before it is
    merged, also set `TEST_BRANCH` to its name; delete that variable to go back to `main`.
 
 The next push deploys, or use Re-run all jobs on the last run (repository > Actions).
