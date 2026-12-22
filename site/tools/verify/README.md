@@ -13,6 +13,7 @@ with these layouts. Clean them into a proper test suite before relying on them
   space face, `+` grey, `=` navy, `~` teal).
 - **Fonts:** `lbl2.js` + `lblcheck.py` (desktop labels), `mtext.py` + `mtext.js` (menu text and shortcuts),
   `measure2.py` (word spacing on lossy captures).
+- **Submenus and Display Properties:** `dialog-menu.js` + `dialog-menu.py`; `glyphs.py` prints mismatching letters.
 - **Chrome:** `reg.js` (taskbar left end, Start menu), `tbtn.js` (task buttons), `twin.js` (title bar ends),
   `tray.js` (tray and clock, with a frozen clock).
 - **Behaviour (Playwright):** `interact.js` (drag/resize/maximize/taskbar), `mbeh.js` (menu bar),

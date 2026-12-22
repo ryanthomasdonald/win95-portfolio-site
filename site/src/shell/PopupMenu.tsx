@@ -61,20 +61,30 @@ const TAB_GAP = 8;
 const LABEL_RIGHT = 21;
 const SHORTCUT_RIGHT = 19;
 
-/** Menus with 16px icons (the Start menu's submenus) have their labels further right. */
-const ICON_LABEL_X = 26;
+/*
+ * Menus with 16px icons (the Start menu's submenus), measured from
+ * reference/win95/start-menu-programs.png: items 20px tall, icon at (5,2), label cell
+ * at x=23, 3px after the longest label, and a 13px column more when an item has an arrow.
+ */
+const ICON_LABEL_X = 23;
+const ICON_LABEL_RIGHT = 3;
+const ICON_ARROW_COL = 13;
 
-function useMenuLayout(items: MenuEntry[], enabled: boolean, labelX: number) {
+function useMenuLayout(items: MenuEntry[], enabled: boolean, icons: boolean) {
   const fontReady = useFontReady();
   return useMemo(() => {
     if (!enabled) return null;
     const entries = items.filter((i) => i !== "sep");
     const maxLabel = Math.max(0, ...entries.map((i) => measureText(stripAccel(i.label), i.bold)));
     const maxShortcut = Math.max(0, ...entries.map((i) => (i.shortcut ? measureText(i.shortcut) : 0)));
-    const tab = labelX + maxLabel + TAB_GAP;
-    const content = Math.max(labelX + maxLabel + LABEL_RIGHT, maxShortcut ? tab + maxShortcut + SHORTCUT_RIGHT : 0);
+    if (icons) {
+      const arrow = entries.some((i) => i.submenu) ? ICON_ARROW_COL : 0;
+      return { tab: 0, width: ICON_LABEL_X + maxLabel + ICON_LABEL_RIGHT + arrow + 6 };
+    }
+    const tab = LABEL_X + maxLabel + TAB_GAP;
+    const content = Math.max(LABEL_X + maxLabel + LABEL_RIGHT, maxShortcut ? tab + maxShortcut + SHORTCUT_RIGHT : 0);
     return { tab, width: content + 6 };
-  }, [items, enabled, labelX, fontReady]);
+  }, [items, enabled, icons, fontReady]);
 }
 
 /** Win95 popup menu: hover highlights, hovering an item with ▸ opens its submenu to the right. */
@@ -82,7 +92,12 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
   const ref = useRef<HTMLDivElement>(null);
   const [openIdx, setOpenIdx] = useState<number | null>(null);
   const hasIcons = items.some((i) => i !== "sep" && i.icon);
-  const layout = useMenuLayout(items, !large, hasIcons ? ICON_LABEL_X : LABEL_X);
+  const layout = useMenuLayout(items, !large, hasIcons);
+
+  // The Start menu: labels at x=39, 22px after the longest. A whole number, or everything
+  // to its right (the submenus) would be drawn between pixels.
+  const startWidth =
+    39 + Math.max(0, ...items.map((i) => (i === "sep" ? 0 : measureText(stripAccel(i.label), i.bold)))) + 22;
 
   // Keep the latest onClose without re-attaching listeners on every render.
   const closeRef = useRef(onClose);
@@ -121,7 +136,7 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
       onContextMenu={(e) => e.preventDefault()}
     >
       {before}
-      <div className={large ? "start-items" : undefined}>
+      <div className={large ? "start-items" : undefined} style={large ? { width: startWidth } : undefined}>
         {items.map((it, i) =>
           it === "sep" ? (
             <div key={i} className="sep" />
@@ -149,7 +164,7 @@ export function PopupMenu({ x, y, items, onClose, className = "", style, before,
                   root={false}
                   items={it.submenu}
                   onClose={() => onClose()}
-                  style={{ left: "100%", top: -3 }}
+                  style={{ left: "calc(100% - 2px)", top: -3 }}
                 />
               )}
             </div>

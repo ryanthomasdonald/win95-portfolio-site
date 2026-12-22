@@ -1,0 +1,119 @@
+# Every push: type-check and build. Then, once switched on (deploy/README.md):
+#   main -> the password-protected test site -> (someone approves) -> the live site
+# The live site gets the very files that were on the test site, not a new build.
+name: Build and deploy
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - name: Mark the build with its commit
+        run: echo "$GITHUB_SHA" > dist/version.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: site
+          path: site/dist
+          include-hidden-files: true # .htaccess
+          if-no-files-found: error
+          retention-days: 90 # how far back a deploy can be re-run as it was
+
+  test:
+    name: Deploy to test
+    needs: build
+    # Off until the repository variable DEPLOY_TEST is "on". TEST_BRANCH can name another
+    # branch to show on the test site instead of main.
+    if: vars.DEPLOY_TEST == 'on' && github.ref == format('refs/heads/{0}', vars.TEST_BRANCH || 'main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: deploy-test
+    environment:
+      name: test
+      url: https://test.ryanthomasdonald.com
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: build
+      - name: Upload
+        run: deploy/deploy.sh test build
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          DEPLOY_PATH: ${{ secrets.TEST_PATH }}
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      - name: Check the test site
+        run: deploy/check.sh https://test.ryanthomasdonald.com "$GITHUB_SHA"
+        env:
+          TEST_PASSWORD: ${{ secrets.TEST_PASSWORD }}
+
+  production:
+    name: Deploy to production
+    needs: test
+    # Off until the repository variable DEPLOY_PROD is "on"; and only ever from main.
+    if: vars.DEPLOY_PROD == 'on' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency: deploy-production
+    permissions:
+      contents: read
+      actions: read # to look at the environment's rules
+    environment:
+      name: production # waits here for approval
+      url: https://ryanthomasdonald.com
+    steps:
+      - name: Refuse to go live without an approval rule
+        run: |
+          rules=$(gh api "repos/$GITHUB_REPOSITORY/environments/production" \
+            --jq '[.protection_rules[]? | select(.type == "required_reviewers")] | length')
+          if [ "$rules" != 1 ]; then
+            echo "::error::Add required reviewers to the 'production' environment first (deploy/README.md)."
+            exit 1
+          fi
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: site
+          path: build
+      - name: Upload
+        run: deploy/deploy.sh production build
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          DEPLOY_PATH: ${{ secrets.PROD_PATH }}
+      - name: Check the live site
+        run: deploy/check.sh https://ryanthomasdonald.com "$GITHUB_SHA"
