@@ -1,0 +1,34 @@
+# Server settings for the site (Apache, Bluehost). Part of every build.
+Options -Indexes
+DirectoryIndex index.html
+
+# HTTPS always (/.well-known stays open: the host renews the certificate through it)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{REQUEST_URI} !^/\.well-known/
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+# The games: browsers insist on these types for WebAssembly and modules
+<IfModule mod_mime.c>
+  AddType application/wasm .wasm
+  AddType text/javascript .js .mjs
+  AddType font/woff2 .woff2
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain text/javascript application/javascript application/json application/wasm image/svg+xml
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  # Ask "has it changed?" each time (cheap), so an update shows at once...
+  Header set Cache-Control "no-cache"
+  # ...except /assets, whose file names change with their contents: keep those.
+  <IfModule mod_setenvif.c>
+    SetEnvIf Request_URI "^/assets/" hashed_asset
+    Header set Cache-Control "public, max-age=31536000, immutable" env=hashed_asset
+  </IfModule>
+</IfModule>

@@ -168,10 +168,10 @@ Doom and Quake will be reworked using the ports you're developing, so games beco
 - [ ] **Licences:** keep the W95FA (OFL) notice; check redistribution terms for DOOM/Quake
       shareware data and for js-dos/engine licences.
 - [ ] **Git LFS** for the Quake bundle and other large files.
-- [ ] **Deploys to Bluehost:** GitHub Actions builds on push to `main` and uploads by SSH/rsync
-      (preferred) or FTPS. Credentials live in GitHub secrets. Reset the FTP password or create a
-      deploy-only account first.
-- [ ] Page metadata (title, description, share image), a 404 page, cache headers.
+- [ ] **Deploys to Bluehost:** the workflow is written (`.github/workflows/deploy.yml`, guide in
+      `deploy/README.md`): `main` goes to a password-protected test site, then to production on approval.
+      Both are switched off. Next: SSH details and GitHub secrets, then switch test on.
+- [ ] Page metadata (title, description, share image) and a 404 page (cache headers: done, `site/public/.htaccess`).
 - [ ] Performance: compress images, keep the first load small (games already load only on open).
 - [ ] Retire `client/` once v3 is live.
 
