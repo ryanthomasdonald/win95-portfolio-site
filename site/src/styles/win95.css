@@ -937,6 +937,7 @@ u.acc {
 }
 .doc .tech-header {
   display: block;
+  height: 32px;
   margin: 10px auto 0;
 }
 /* Photos and smooth artwork; pixel art keeps the global pixelated rendering */
