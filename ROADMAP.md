@@ -137,6 +137,8 @@ Doom and Quake will be reworked using the ports you're developing, so games beco
       with progress, saves in IndexedDB, the package fetched from a release instead of committed.
 - [x] **Quake on the raspberry-quake web build** (`site/src/apps/QuakeGame.tsx`): settings and saves in
       IndexedDB, loading progress, CD music streamed from the disc image. js-dos is gone entirely.
+- [ ] **Quit Game in DOOM closes its window:** the site is ready (`rdoomQuit` in `DoomGame.tsx`); needs a
+      raspberry-doom web build whose `I_Quit` calls that hook, as raspberry-quake's calls `rquakeQuit`.
 - [ ] **Pre-game launcher** for both games, so nothing commercial is hosted:
   - "Free version": the shareware / freely distributable data, hosted here (check Quake's shareware terms).
   - "Bring your own data": the visitor's own files, read in their browser and never uploaded to the

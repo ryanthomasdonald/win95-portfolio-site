@@ -18,7 +18,8 @@ import { useGameFocus } from "./useGameFocus";
  *
  * Click the game to capture the mouse (Esc lets it go). Cmd+F shows the game alone,
  * full screen, without the Win95 frame; again (or Esc) returns. Minimizing the
- * window pauses the game and its sound; closing it stops the engine entirely.
+ * window pauses the game and its sound; closing it (or Quit Game in DOOM's menu) stops
+ * the engine entirely.
  */
 
 const PICTURE = { w: 320, h: 240 };
@@ -55,6 +56,7 @@ type CreateRdoom = (options: {
   canvas: HTMLCanvasElement;
   print?: (text: string) => void;
   printErr?: (text: string) => void;
+  rdoomQuit?: () => void;
 }) => Promise<RdoomModule>;
 
 const BASE = "/games/doom/";
@@ -73,7 +75,7 @@ export function Doom({ winId }: { winId: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const game = useRef<RdoomModule | null>(null);
   const [status, setStatus] = useState<string | null>("Loading DOOM...");
-  const { state } = useWM();
+  const { state, dispatch } = useWM();
   const win = state.windows.find((w) => w.id === winId);
   const minimized = win?.minimized ?? false;
   const active = state.activeId === winId;
@@ -96,6 +98,9 @@ export function Doom({ winId }: { winId: string }) {
         canvas: canvas.current,
         print: () => {},
         printErr: (t) => console.debug(`doom: ${t}`),
+        // Quit Game in DOOM's own menu: the window closes, once the engine has finished
+        // its exit (closing it also stops the engine).
+        rdoomQuit: () => setTimeout(() => dispatch({ type: "close", id: winId })),
       });
       if (cancelled) {
         g._rdoom_web_stop();
@@ -126,7 +131,7 @@ export function Doom({ winId }: { winId: string }) {
         void document.exitFullscreen();
       }
     };
-  }, []);
+  }, [dispatch, winId]);
 
   // Minimized: paused, sound and all.
   useEffect(() => {
