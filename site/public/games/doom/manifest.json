@@ -1,6 +1,6 @@
 {
   "name": "raspberry-doom (web)",
-  "version": "v1.9.0-11-gd16f092",
+  "version": "v1.9.0-12-g5fb8f1e",
   "source": "https://github.com/ryanthomasdonald/raspberry-doom (branch web-v1.0.0-mvp)",
   "module": "rdoom.mjs",
   "iwad": "doom1.wad",
@@ -16,8 +16,8 @@
       "sha256": "ce0be3faaaee5d18a36b6bafad451eafce512db0d1c42509de862b54f256965a"
     },
     "rdoom.wasm": {
-      "size": 880452,
-      "sha256": "368f7b84c53d5f894d32a28143342da4faad7dd5ee15c50cd7b4451e81297bb6"
+      "size": 880465,
+      "sha256": "41447c26652387b8b36793ed55a41d51ab902aca27a250b952997b33be8ace65"
     },
     "doom1.wad": {
       "size": 4196020,
