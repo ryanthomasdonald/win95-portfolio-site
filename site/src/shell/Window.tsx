@@ -149,7 +149,7 @@ export function Window({ win }: { win: WinState }) {
     <>
       <div
         ref={winRef}
-        className={`window${active ? " active" : ""}${win.maximized ? " maximized" : ""}`}
+        className={`window${active ? " active" : ""}${win.maximized ? " maximized" : ""}${app.dialog ? " dialog" : ""}`}
         style={{
           left: rect.x,
           top: rect.y,
@@ -167,7 +167,9 @@ export function Window({ win }: { win: WinState }) {
           {...handlers("move")}
           onDoubleClick={() => app.resizable !== false && dispatch({ type: "toggleMaximize", id: win.id })}
         >
-          <img className="title-icon" src={app.titleIcon ?? asset("/sprites/app-cowboy.png")} alt="" />
+          {!app.dialog && (
+            <img className="title-icon" src={app.titleIcon ?? asset("/sprites/app-cowboy.png")} alt="" />
+          )}
           <span className="title-text">{app.title}</span>
           <div className="caption-buttons" onPointerDown={stop}>
             {app.dialog ? null : (

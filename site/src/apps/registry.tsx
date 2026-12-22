@@ -234,7 +234,7 @@ export const APPS: Record<AppId, AppDef> = {
   display: {
     title: "Display Properties",
     icon: asset("/icons/my-tech.png"),
-    size: { w: 404, h: 340 },
+    size: { w: 404, h: 380 },
     resizable: false,
     dialog: true,
     component: DisplayProperties,

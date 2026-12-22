@@ -26,6 +26,8 @@ Win95 pixel). Use them only for layout.
 | notepad-menu-bar.png | Classic Win95 menu bar at rest (Notepad, exact 1x) |
 | notepad-file-menu.png, notepad-edit-menu.png, notepad-search-menu.png, notepad-help-menu.png | Each menu open (exact 1x) |
 | notepad-help-menu-hover.png | Hovered menu item (exact 1x) |
+| start-menu-programs.png | Start > Programs > a third level open: small-icon submenus (exact 1x) |
+| display-properties-settings.png | Display Properties, Settings tab (exact 1x) |
 | notepad-disabled-hover.png | Hovered greyed-out item: navy bar, grey text (exact 1x) |
 
 Measured so far:

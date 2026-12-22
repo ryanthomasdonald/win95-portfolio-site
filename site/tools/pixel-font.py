@@ -33,8 +33,8 @@ TARGET_PX = 11     # font-size at which one grid cell = 1 CSS px
 # (Start button, taskbar, title bars, menus, Explorer and Start menu labels).
 # With this table applied, ~65 words from real Win95 screenshots match to the pixel.
 # Verified pixel for pixel against exact captures (reference/win95/*.png) so far:
-#   regular: A-I K-P R-Z, a-p r-y, 2 3 4 5 6 8 . : ( ) / + space
-#   bold:    C P S a e l n o r t space
+#   regular: A-I K-P R-Z, a-p r-y, 0-8 . : ( ) / + - ! space
+#   bold:    C D E P S a e g i l n o p r s t x y ( ) : - space
 # Everything else is unverified; extend this table from more real screenshots.
 # Letters whose ink starts at the very left of their cell in real Win95 (no 1px
 # left gap), measured from desktop and menu labels (diagonal capitals). Their cell is 1px
@@ -49,12 +49,19 @@ NO_LEFT_GAP = {
 # "+" sits 1px higher (Notepad's "Ctrl+Z").
 Y_SHIFT = {
     "regular": {"(": -1, ")": -1, "+": 1},
-    "bold": {},
+    "bold": {"(": -1, ")": -1},
 }
 
 EXTRA_PX = {
-    "regular": {**{c: 1 for c in "MSDORN .IEB:UTH"}, **{c: -1 for c in "AVWXZ"}},
-    "bold": {"S": 1},
+    "regular": {**{c: 1 for c in "MSDORN .IEB:UTHG"}, "1": 2, **{c: -1 for c in "AVWXZ"}},
+    "bold": {c: 1 for c in "SDCEy "},
+}
+
+# Glyphs redrawn as pixel boxes (x0, y0, x1, y1 above the baseline, then the advance), where
+# W95FA's shape is wrong: Win95's hyphen is a short 2px dash (3px in bold), not an en dash.
+REDRAW = {
+    "regular": {"-": ((1, 3, 3, 4), 3)},
+    "bold": {"-": ((1, 3, 4, 4), 4)},
 }
 
 
@@ -91,6 +98,17 @@ def main(src: str, dst: str, bold: bool = False) -> None:
         shift = -GRID if ch and ch in NO_LEFT_GAP["bold" if bold else "regular"] else 0
         yshift = GRID * Y_SHIFT["bold" if bold else "regular"].get(ch, 0) if ch else 0
         ops = [(op, [(x + dx + shift, y + yshift) for x, y in args]) for dx in passes for op, args in rec.value]
+        redraw = REDRAW["bold" if bold else "regular"].get(ch) if ch else None
+        if redraw:
+            (x0, y0, x1, y1), cells = redraw
+            new_adv = cells * GRID
+            pen = T2CharStringPen(new_adv, glyphset)
+            c = [(x * GRID, y * GRID) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+            pen.moveTo(c[0])
+            for pt in c[1:]:
+                pen.lineTo(pt)
+            pen.closePath()
+            xs, ops = [c[0][0]], []
         for op, args in ops:
             pts = []
             for x, y in args:

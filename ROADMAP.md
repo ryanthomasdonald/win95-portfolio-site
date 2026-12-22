@@ -49,7 +49,7 @@ Case by case, window by window:
 - [x] **Win95 scrollbars** (Chrome, Edge, Safari), from the Control Panel capture. Still to check against exact
       captures: pressed arrows, disabled state.
 - [x] Each window's default size fits its content.
-- [ ] Start menu submenus (small-icon items): verify spacing against an exact capture of Programs open.
+- [x] Start menu submenus and Display Properties match exact captures pixel for pixel.
 - [ ] Sensible minimum sizes per window; decide which windows should be resizable.
 - [ ] HOWDY image: 300px gives uneven 1.5× pixels at 1× scale. Choose between 200/400px, or re-export.
 - [ ] Project windows are titled with project names (the old site titled them all "Web Work"). Confirm.
@@ -62,7 +62,8 @@ Case by case, window by window:
 - [ ] Submenu open/close timing on hover (needs captures and timings).
 - [ ] Clock: verify spacing with a 2-digit hour (e.g. "12:59 PM"); only "6:02 PM" measured so far.
 - [ ] Right-click menu: verify against a real desktop right-click capture (arrow positions, width).
-- [ ] Display Properties dialog: rebuild against a real capture (tabs, buttons, slider, monitor picture).
+- [x] Display Properties dialog rebuilt against a real capture (tabs, buttons, slider, monitor picture).
+      Left out so far: the title bar's "?" button.
 - [ ] Tooltips (e.g. hovering the clock shows the date) against real captures.
 - [ ] Desktop: drag icons to arrange them; rubber-band selection; double-click timing.
 - [ ] Inactive-window menu bar and dialog states.
@@ -137,8 +138,7 @@ Doom and Quake will be reworked using the ports you're developing, so games beco
       with progress, the package fetched from a release instead of committed.
 - [x] **Quake on the raspberry-quake web build** (`site/src/apps/QuakeGame.tsx`): settings and saves in
       IndexedDB, loading progress, CD music streamed from the disc image. js-dos is gone entirely.
-- [ ] **Quit Game in DOOM closes its window:** the site is ready (`rdoomQuit` in `DoomGame.tsx`); needs a
-      raspberry-doom web build whose `I_Quit` calls that hook, as raspberry-quake's calls `rquakeQuit`.
+- [x] **Quit Game in DOOM closes its window** (the engine calls `rdoomQuit`), as in Quake.
 - [ ] **Pre-game launcher** for both games, so nothing commercial is hosted:
   - "Free version": the shareware / freely distributable data, hosted here (check Quake's shareware terms).
   - "Bring your own data": the visitor's own files, read in their browser and never uploaded to the

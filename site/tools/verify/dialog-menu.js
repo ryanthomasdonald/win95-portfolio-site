@@ -1,0 +1,10 @@
+const { chromium } = require('playwright');
+const L1=['Accessories>','Internet Explorer>','Microsoft Games>','Online Services>','POV-Ray for Windows v3.5>','StartUp>','Fast Assembler','Hover!','Microsoft NetMeeting','MS-DOS Prompt','POV-Ray for Windows','Super Pi','Windows Explorer','Windows Messaging'];
+const L2=['License Agreement','POV-Ray for Windows','Read Me','Tutorial and Reference Manual','Uninstall POV-Ray for Windows'];
+const ic='/sprites/app-cowboy.png'; const sub=L2.map(l=>({label:l,icon:ic}));
+const items=L1.map(l=>l.endsWith('>')?{label:l.slice(0,-1),icon:ic,submenu:sub}:{label:l,icon:ic});
+(async()=>{const b=await chromium.launch(); await Promise.all([
+(async()=>{const p=await b.newPage({viewport:{width:1024,height:768}}); await p.route('**/src/shell/Taskbar.tsx*',async r=>{const x=await r.fetch(); let t=await x.text(); const u=t.replace(/submenu: programs/,'submenu: '+JSON.stringify(items)); if(u===t) console.log('NO PATCH'); await r.fulfill({response:x,body:u});});
+ await p.goto('http://localhost:5173/?scale=1'); await p.waitForTimeout(700); await p.locator('.start-button').click(); await p.locator('.start-items > .mi').first().hover(); await p.locator('.popup-menu .popup-menu .mi',{hasText:'v3.5'}).hover(); await p.locator('.popup-menu .popup-menu .popup-menu .mi').nth(1).hover(); await p.waitForTimeout(150);
+ console.log(JSON.stringify(await p.evaluate(()=>[...document.querySelectorAll('.popup-menu')].map(e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height]})))); await p.screenshot({path:'cmp_menu.png'});})(),
+(async()=>{const p=await b.newPage({viewport:{width:1024,height:768}}); p.on('pageerror',e=>console.log('ERR',e.message)); await p.goto('http://localhost:5173/?scale=1'); await p.waitForTimeout(700); await p.mouse.click(700,600,{button:'right'}); await p.locator('.popup-menu .mi',{hasText:'Properties'}).click(); await p.mouse.move(5,700); await p.waitForTimeout(200); const w=await p.locator('.window').boundingBox(); console.log(JSON.stringify(w)); await p.locator('.window').screenshot({path:'cmp_dlg.png'});})()]); await b.close();})();
